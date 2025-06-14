@@ -1,0 +1,11 @@
+/* ========== Import Pages Styles ========== */
+@import './admin.css';
+@import './auth.css';
+@import './customer.css';
+@import './owner.css';
+@import './map.css';
+@import './error.css';
+
+@import './home/home.css';
+@import './home/about.css';
+@import './home/contact.css';

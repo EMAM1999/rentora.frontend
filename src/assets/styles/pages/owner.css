@@ -1,0 +1,38 @@
+.store-dashboard {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+  }
+  
+  .store-sidebar {
+    border-right: 1px solid rgba(var(--color-dark), 0.1);
+    padding: var(--space-6);
+  }
+  
+  .store-content {
+    padding: var(--space-6);
+  }
+  
+  .product-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+  
+  .product-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .product-table th,
+  .product-table td {
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    border-bottom: 1px solid rgba(var(--color-dark), 0.1);
+  }
+  
+  .product-table th {
+    font-weight: 500;
+    color: rgba(var(--color-dark), 0.6);
+  }

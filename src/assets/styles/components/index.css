@@ -1,0 +1,4 @@
+/* ========== Import Components Styles ========== */
+@import './common/Navbar.css';
+@import './search/StoreFilter.css';
+@import './store/StoreCard.css';

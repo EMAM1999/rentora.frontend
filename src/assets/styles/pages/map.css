@@ -1,0 +1,47 @@
+.map-container {
+  height: 600px;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  margin: var(--space-6) 0;
+}
+
+.map-popup h3 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-2);
+}
+
+.map-popup button {
+  width: auto;
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background-color: rgb(var(--color-primary));
+  color: white;
+  border-radius: var(--radius-sm);
+}
+
+.map-popup button:hover {
+  background-color: rgb(var(--color-primary-dark));
+}
+
+.map-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-container {
+  flex: 1;
+  height: calc(100vh - 60px);
+}
+
+.map-popup {
+  min-width: 200px;
+}
+
+.popup-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  color: #4f46e5;
+}

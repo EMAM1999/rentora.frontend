@@ -1,0 +1,229 @@
+/* Auth Page Layout */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: rgba(var(--color-primary), 0.02);
+}
+
+.auth-container {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-4);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 28rem;
+  background-color: white;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-8);
+}
+
+/* Auth Header */
+.auth-header {
+  text-align: center;
+  margin-bottom: var(--space-6);
+}
+
+.auth-title {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: rgba(var(--color-dark), 0.9);
+  margin-bottom: var(--space-2);
+}
+
+.auth-subtitle {
+  color: rgba(var(--color-dark), 0.6);
+  font-size: var(--text-base);
+}
+
+/* Auth Form */
+.auth-form {
+  margin-top: var(--space-6);
+}
+
+.form-group {
+  margin-bottom: var(--space-4);
+}
+
+.form-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: rgba(var(--color-dark), 0.8);
+  margin-bottom: var(--space-2);
+}
+
+.form-input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid rgba(var(--color-dark), 0.1);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  transition: all 0.2s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: rgba(var(--color-primary), 0.5);
+  box-shadow: 0 0 0 2px rgba(var(--color-primary), 0.1);
+}
+
+.form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.form-remember {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: rgba(var(--color-dark), 0.7);
+}
+
+.form-checkbox {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid rgba(var(--color-dark), 0.2);
+  border-radius: var(--radius-sm);
+  margin-bottom: 0;
+}
+
+.form-forgot {
+  font-size: var(--text-sm);
+  color: rgb(var(--color-primary));
+  transition: color 0.2s ease;
+}
+
+.form-forgot:hover {
+  color: rgb(var(--color-primary-dark));
+}
+
+.auth-submit {
+  width: 100%;
+  padding: var(--space-3);
+  background-color: rgb(var(--color-primary));
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.auth-submit:hover {
+  background-color: rgb(var(--color-primary-dark));
+}
+
+.auth-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Auth Error */
+.auth-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background-color: rgba(var(--color-danger), 0.1);
+  color: rgb(var(--color-danger));
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.auth-error-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Auth Divider */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  margin: var(--space-6) 0;
+  color: rgba(var(--color-dark), 0.5);
+  font-size: var(--text-sm);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: rgba(var(--color-dark), 0.1);
+}
+
+.auth-divider::before {
+  margin-right: var(--space-3);
+}
+
+.auth-divider::after {
+  margin-left: var(--space-3);
+}
+
+/* Social Auth */
+.auth-social {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid rgba(var(--color-dark), 0.1);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.social-btn:hover {
+  background-color: rgba(var(--color-dark), 0.02);
+}
+
+.social-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.social-btn.google {
+  color: rgba(var(--color-dark), 0.8);
+}
+
+.social-btn.facebook {
+  color: #1877F2;
+}
+
+/* Auth Footer */
+.auth-footer {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: rgba(var(--color-dark), 0.6);
+}
+
+.auth-link {
+  margin-left: var(--space-2);
+  color: rgb(var(--color-primary));
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.auth-link:hover {
+  color: rgb(var(--color-primary-dark));
+}

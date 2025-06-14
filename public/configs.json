@@ -1,0 +1,32 @@
+{
+  "app": {
+    "name": "Rentora",
+    "version": "1.0.0",
+    "apiBaseUrl": "http://localhost:5000/"
+  },
+  "features": {
+    "map": {
+      "defaultZoom": 12,
+      "maxZoom": 18,
+      "tileLayer": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+    },
+    "search": {
+      "radiusOptions": [
+        1,
+        5,
+        10,
+        25
+      ],
+      "defaultRadius": 5
+    }
+  },
+  "ui": {
+    "theme": {
+      "primaryColor": "#4f46e5",
+      "secondaryColor": "#10b981"
+    },
+    "pagination": {
+      "itemsPerPage": 12
+    }
+  }
+}
