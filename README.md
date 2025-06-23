@@ -1,4 +1,4 @@
 # Start the frontend
-- `cd frontend`
+- `cd rentora.frontend`
 - `npm install`
 - `npm run dev`
