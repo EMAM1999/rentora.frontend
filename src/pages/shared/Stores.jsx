@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { searchStores } from '../../services/requests/apiRequests';
 import StoreFilters from '../../components/search/StoreFilters';
 import StoreCard from '../../components/store/StoreCard';
+import { createGetRequest } from '../../services/request';
 
 export function Stores() {
   const [stores, setStores] = useState([]);
@@ -27,7 +28,8 @@ export function Stores() {
 
   const loadStores = async (filters = {}) => {
     setLoading(true);
-    const results = await searchStores(filters, userLocation);
+
+    // const results = await searchStores(filters, userLocation);
     setStores(results);
     setLoading(false);
   };

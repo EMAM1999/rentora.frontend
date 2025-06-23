@@ -101,12 +101,8 @@ export const createPostRequest =
         } = {}) => {
             setIsLoading(true)
             api
-                .post(endPoint + id.toString(), body, { params })
+                .post(endPoint + id.toString(), body)
                 .then((response) => {
-                        console.log("1")
-                        console.log(response)
-                        console.log("2")
-
                     let data = action(response.data);
                     ifSuccess(data);
 

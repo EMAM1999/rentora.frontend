@@ -3,9 +3,19 @@ import React from 'react'
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { createPostRequest } from '../../services/request';
+import { useEffect } from 'react';
 
 export default function Login() {
-    const { login } = useAuth();
+    const { currentUser, login } = useAuth();
+    const navigate = useNavigate();
+    useEffect(() => {
+        // Redirect if already logged in
+        if (currentUser) {
+            navigate('/');
+        }
+    }, [])
+
     const [formData, setFormData] = useState({
         email: '',
         password: ''
@@ -14,20 +24,19 @@ export default function Login() {
     const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
+        const { id, value } = e.target;
+        setFormData(prev => ({ ...prev, [id]: value }));
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setLoading(true);
-
         try {
-            await login(email, password, setLoading, setError);
-            // navigate('/');
+            await login({ email: formData.email, password: formData.password },
+                setLoading, setError);
         } catch (err) {
-            setError('Invalid email or password');
+            setError(`${err}`);
             setLoading(false);
         }
     };
@@ -55,8 +64,7 @@ export default function Login() {
                             <label htmlFor="email" className="form-label">Email Address</label>
                             <input
                                 id="email"
-                                // FIXME: is the type of the input email ?
-                                // type="email"
+                                type="email"
                                 value={formData.email}
                                 onChange={handleChange}
                                 required

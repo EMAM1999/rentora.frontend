@@ -1,4 +1,4 @@
-const BASE_URL = '/@fakeDB';
+const BASE_URL = '/data';
 
 const fakeApi = {
   async get(resource, query = {}) {

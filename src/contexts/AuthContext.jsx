@@ -28,7 +28,7 @@ export function AuthProvider({ children }) {
           navigate('/login');
         }
       },
-      onFailure: (err) => setError(err),
+      onFailure: (err) => setError(err.data.message),
       setIsLoading: setLoading,
     })
   };
@@ -37,24 +37,17 @@ export function AuthProvider({ children }) {
       body: { email, password },
 
       onSuccess: (data) => {
-        console.log(data)
         if (!data) {
           setError('Invalid email or password');
         } else {
           localStorage.setItem('user', JSON.stringify(data.user));
           localStorage.setItem('token', data.token);
           setCurrentUser(data.user);
-          // Redirect based on role
-          if (data.user.role === 'admin') {
-            navigate('/admin');
-          } else if (data.user.role === 'owner') {
-            navigate('/owner/store');
-          } else {
-            navigate('/');
-          }
+          
+          navigate('/');
         }
       },
-      onFailure: () => setError('Invalid email or password'),
+      onFailure: (err) => setError(err?.data?.message),
       setIsLoading: setLoading,
     })
   };

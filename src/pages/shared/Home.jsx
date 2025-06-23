@@ -1,7 +1,11 @@
 import React from 'react'
 
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useConfigs } from '../../hooks';
+import { createGetRequest } from '../../services/request';
+import { useAuth } from '../../contexts/AuthContext';
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const About = () => {
   return (
@@ -97,6 +101,18 @@ const Contact = () => {
 
 export function Home() {
   const { configs } = useConfigs()
+  const { currentUser } = useAuth();
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // Redirect based on role
+    if (currentUser?.role === 'admin') {
+      navigate('/admin');
+    } else if (currentUser?.role === 'owner') {
+      Navigate('/owner/store');
+    }
+  }, [])
 
   return (
     <div className="home-page">

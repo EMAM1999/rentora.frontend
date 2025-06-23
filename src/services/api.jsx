@@ -12,7 +12,7 @@ class ApiClient {
     this.userData = undefined
     this.client = axios.create({
       // baseURL: process.env.REACT_APP_API_HOST,
-      baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+      baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/rentora',
 
       headers: {
         ...this._defaultHeaders(),

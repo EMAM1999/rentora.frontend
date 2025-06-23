@@ -10,7 +10,8 @@ export default function Signup() {
   const { signup } = useAuth();
 
   const [formData, setFormData] = useState({
-    name: '',
+    firstname: '',
+    lastname: '',
     email: '',
     password: '',
     confirmPassword: '',
@@ -63,12 +64,24 @@ export default function Signup() {
 
           <form onSubmit={handleSubmit} className="auth-form">
             <div className="form-group">
-              <label htmlFor="name" className="form-label">Full Name</label>
+              <label htmlFor="firstname" className="form-label">First Name</label>
               <input
-                id="name"
-                name="name"
+                id="firstname"
+                name="firstname"
                 type="text"
-                value={formData.name}
+                value={formData.firstname}
+                onChange={handleChange}
+                required
+                className="form-input"
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="lastname" className="form-label">Last Name</label>
+              <input
+                id="lastname"
+                name="lastname"
+                type="text"
+                value={formData.lastname}
                 onChange={handleChange}
                 required
                 className="form-input"
