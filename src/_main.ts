@@ -4,7 +4,7 @@ import viteLogo from '/vite.svg'
 import { setupCounter } from './_counter.ts'
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-  <div>
+  <div> hiiiii
     <a href="https://vite.dev" target="_blank">
       <img src="${viteLogo}" class="logo" alt="Vite logo" />
     </a>
