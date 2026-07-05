@@ -79,13 +79,13 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="login-test-credentials">
+        {/* <div className="login-test-credentials">
           <p>Test Credentials:</p>
           <div className="credentials">
             <p>Email: john@example.com</p>
             <p>Password: Test123!</p>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );
