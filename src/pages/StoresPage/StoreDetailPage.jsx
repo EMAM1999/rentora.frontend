@@ -138,7 +138,7 @@ export default function StoreDetailPage() {
               <div className="store-detail-header">
                 <div>
                   <h1 className="store-detail-name">{store.name}</h1>
-                  <p className="store-detail-type">{store.store_type}</p>
+                  <p className="store-detail-type">{store.type_name} ({store.category_name})</p>
                 </div>
                 {store.rating_avg > 0 && (
                   <div className="store-detail-rating">
@@ -376,7 +376,7 @@ export default function StoreDetailPage() {
 
                 <div className="store-detail-sidebar-stats">
                   <p>Store Views: {store.view_count || 0}</p>
-                  <p>Total Reviews: {store.total_reviews || 0}</p>
+                  <p>Total Reviews: {store.reviews.length || 0}</p>
                 </div>
               </>
             ) : (

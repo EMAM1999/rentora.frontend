@@ -276,7 +276,7 @@ export default function AdminDashboard() {
                           {store.is_approved ? 'Approved' : 'Pending'}
                         </span>
                       </td>
-                      <td>{store.visit_count || 0}</td>
+                      <td>{store.view_count || 0}</td>
                       <td>
                         <div className="admin-actions">
                           <button 

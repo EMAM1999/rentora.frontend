@@ -15,7 +15,7 @@ export default function HomePage() {
 
   const fetchFeaturedStores = async () => {
     try {
-      const response = await api.get('/stores?limit=6&sort=rating');
+      const response = await api.get('/stores?limit=10&sort=rating');
       setFeaturedStores(response.data.stores || []);
     } catch (error) {
       console.error('Failed to fetch stores:', error);
@@ -83,6 +83,19 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* CTA Section */}
+      <section className="cta-section">
+        <div className="container">
+          <h2 className="cta-title">Ready to Start?</h2>
+          <p className="cta-description">
+            Join thousands of businesses already using Rentora to grow their online presence.
+          </p>
+          <Link to="/register" className="btn btn-primary" style={{ padding: 'var(--spacing-3) var(--spacing-8)' }}>
+            Create Your Store Now
+          </Link>
+        </div>
+      </section>
+
       {/* Featured Stores Section */}
       <section className="featured-stores">
         <div className="container">
@@ -109,18 +122,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="cta-section">
-        <div className="container">
-          <h2 className="cta-title">Ready to Start?</h2>
-          <p className="cta-description">
-            Join thousands of businesses already using Rentora to grow their online presence.
-          </p>
-          <Link to="/register" className="btn btn-primary" style={{ padding: 'var(--spacing-3) var(--spacing-8)' }}>
-            Create Your Store Now
-          </Link>
-        </div>
-      </section>
     </div>
   );
 }

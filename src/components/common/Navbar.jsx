@@ -14,6 +14,7 @@ import {
   FaBars,
   FaTimes
 } from 'react-icons/fa';
+import logo from '../../assets/images/logo2.png';
 
 export function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -34,7 +35,8 @@ export function Navbar() {
       <div className="container navbar-container">
         {/* Logo */}
         <Link to="/" className="navbar-logo" onClick={() => setIsMenuOpen(false)}>
-          <FaStore className="navbar-logo-icon" />
+          {/* <FaStore className="navbar-logo-icon" /> */}
+          <img width={50} src={logo} alt="Logo" />
           <span>Rentora</span>
         </Link>
 

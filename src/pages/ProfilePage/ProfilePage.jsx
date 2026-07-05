@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { FaUser, FaLock } from 'react-icons/fa';
 import toast from 'react-hot-toast';
+import { useEffect } from 'react';
 
 export default function ProfilePage() {
   const { user, updateProfile, changePassword } = useAuth();
@@ -10,13 +11,24 @@ export default function ProfilePage() {
     full_name: user?.full_name || '',
     phone: user?.phone || '',
     gender: user?.gender || '',
-    date_of_birth: user?.date_of_birth || ''
+    date_of_birth: user?.date_of_birth ? user.date_of_birth.split('T')[0] : ''
   });
   const [passwordData, setPasswordData] = useState({
     current_password: '',
     new_password: '',
     confirm_password: ''
   });
+
+  useEffect(() => {
+    if (user) {
+      setProfileData({
+        full_name: user.full_name || '',
+        phone: user.phone || '',
+        gender: user.gender || '',
+        date_of_birth: user.date_of_birth ? user.date_of_birth.split('T')[0] : ''
+      });
+    }
+  }, [user]);
 
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
@@ -27,7 +39,7 @@ export default function ProfilePage() {
 
   const handlePasswordChange = async (e) => {
     e.preventDefault();
-    
+
     if (passwordData.new_password !== passwordData.confirm_password) {
       toast.error('Passwords do not match');
       return;
@@ -69,7 +81,7 @@ export default function ProfilePage() {
               <input
                 type="text"
                 value={profileData.full_name}
-                onChange={(e) => setProfileData({...profileData, full_name: e.target.value})}
+                onChange={(e) => setProfileData({ ...profileData, full_name: e.target.value })}
                 className="profile-input"
                 required
               />
@@ -91,7 +103,7 @@ export default function ProfilePage() {
               <input
                 type="tel"
                 value={profileData.phone}
-                onChange={(e) => setProfileData({...profileData, phone: e.target.value})}
+                onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                 className="profile-input"
               />
             </div>
@@ -100,7 +112,7 @@ export default function ProfilePage() {
               <label className="profile-label">Gender</label>
               <select
                 value={profileData.gender}
-                onChange={(e) => setProfileData({...profileData, gender: e.target.value})}
+                onChange={(e) => setProfileData({ ...profileData, gender: e.target.value })}
                 className="profile-select"
               >
                 <option value="">Select gender</option>
@@ -116,7 +128,9 @@ export default function ProfilePage() {
               <input
                 type="date"
                 value={profileData.date_of_birth}
-                onChange={(e) => setProfileData({...profileData, date_of_birth: e.target.value})}
+                onChange={(e) => setProfileData({
+                  ...profileData, date_of_birth: e.target.value ? e.target.value.split('T')[0] : ''
+                 })}
                 className="profile-input"
               />
             </div>
@@ -142,7 +156,7 @@ export default function ProfilePage() {
               <input
                 type="password"
                 value={passwordData.current_password}
-                onChange={(e) => setPasswordData({...passwordData, current_password: e.target.value})}
+                onChange={(e) => setPasswordData({ ...passwordData, current_password: e.target.value })}
                 className="profile-input"
                 required
               />
@@ -153,7 +167,7 @@ export default function ProfilePage() {
               <input
                 type="password"
                 value={passwordData.new_password}
-                onChange={(e) => setPasswordData({...passwordData, new_password: e.target.value})}
+                onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
                 className="profile-input"
                 required
                 minLength="6"
@@ -165,7 +179,7 @@ export default function ProfilePage() {
               <input
                 type="password"
                 value={passwordData.confirm_password}
-                onChange={(e) => setPasswordData({...passwordData, confirm_password: e.target.value})}
+                onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
                 className="profile-input"
                 required
               />
