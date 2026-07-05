@@ -1,18 +1,58 @@
-import React from 'react'
-
-import { Suspense } from 'react';
-import { Routes } from 'react-router-dom';
+import React from 'react';
+import { Suspense, lazy } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import LoadingSpinner from './components/ui/LoadingSpinner';
-import { ProjectRoutes } from './routes/index';
 import { Navbar } from './components/common/Navbar';
+import ProtectedRoute from './components/common/ProtectedRoute';
+import Layout from './components/layout/Layout';
+
+// Lazy load pages
+const HomePage = lazy(() => import('./pages/HomePage/HomePage'));
+const StoresPage = lazy(() => import('./pages/StoresPage/StoresPage'));
+const StoreDetailPage = lazy(() => import('./pages/StoresPage/StoreDetailPage'));
+const CreateStorePage = lazy(() => import('./pages/StoresPage/CreateStorePage'));
+const EditStorePage = lazy(() => import('./pages/StoresPage/EditStorePage'));
+const LoginPage = lazy(() => import('./pages/LoginPage/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage/RegisterPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage/DashboardPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage/ProfilePage'));
+const ChatPage = lazy(() => import('./pages/ChatPage/ChatPage'));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage/AnalyticsPage'));
+const ServicesPage = lazy(() => import('./pages/ServicesPage/ServicesPage'));
+const MapPage = lazy(() => import('./pages/MapPage/MapPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage/NotFoundPage'));
+const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
 
 export function AppRoutes() {
   return (
     <Suspense fallback={<LoadingSpinner />}>
       <Navbar />
-      <Routes>
-        {ProjectRoutes()}
-      </Routes>
+      <Layout>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<HomePage />} />
+          <Route path="/stores" element={<StoresPage />} />
+          <Route path="/stores/:id" element={<StoreDetailPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/map" element={<MapPage />} />
+
+          {/* Protected Routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/create-store" element={<CreateStorePage />} />
+            <Route path="/edit-store/:id" element={<EditStorePage />} />
+            <Route path="/chat/:storeId?" element={<ChatPage />} />
+            <Route path="/analytics/:storeId?" element={<AnalyticsPage />} />
+          </Route>
+
+          {/* 404 Route */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Layout>
     </Suspense>
   );
 }

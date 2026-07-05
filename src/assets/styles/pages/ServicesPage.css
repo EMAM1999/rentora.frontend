@@ -1,0 +1,213 @@
+.services-page {
+    padding: var(--spacing-8) 0;
+}
+
+.services-header {
+    text-align: center;
+    margin-bottom: var(--spacing-8);
+}
+
+.services-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+}
+
+.services-subtitle {
+    color: var(--gray-500);
+    font-size: 1.125rem;
+    margin-top: var(--spacing-2);
+}
+
+.services-store-selector {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    background: white;
+    padding: var(--spacing-4);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: var(--spacing-8);
+    flex-wrap: wrap;
+}
+
+.services-store-label {
+    font-weight: 500;
+    color: var(--gray-700);
+}
+
+.services-store-select {
+    padding: var(--spacing-2) var(--spacing-4);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-lg);
+    font-size: 0.95rem;
+    background: white;
+    min-width: 200px;
+}
+
+.services-store-select:focus {
+    outline: none;
+    border-color: var(--primary-500);
+}
+
+.services-store-badge {
+    background: var(--primary-100);
+    color: var(--primary-700);
+    padding: var(--spacing-1) var(--spacing-3);
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+}
+
+.services-login-prompt {
+    text-align: center;
+    padding: var(--spacing-4);
+    background: var(--gray-100);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--spacing-8);
+    color: var(--gray-600);
+}
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--spacing-6);
+}
+
+.service-card {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-6);
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-base);
+    display: flex;
+    flex-direction: column;
+}
+
+.service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+}
+
+.service-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    margin-bottom: var(--spacing-4);
+}
+
+.service-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--primary-100);
+    color: var(--primary-600);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.service-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+.service-price {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-1);
+    padding: var(--spacing-3);
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--spacing-4);
+}
+
+.service-price-icon {
+    color: var(--primary-600);
+}
+
+.service-price-amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-600);
+}
+
+.service-price-period {
+    color: var(--gray-500);
+    font-size: 0.875rem;
+}
+
+.service-description {
+    color: var(--gray-600);
+    font-size: 0.95rem;
+    margin-bottom: var(--spacing-4);
+    flex: 1;
+}
+
+.service-features {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin-bottom: var(--spacing-6);
+}
+
+.service-feature {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    font-size: 0.875rem;
+    color: var(--gray-700);
+}
+
+.service-feature-icon {
+    color: var(--success-500);
+    font-size: 0.75rem;
+}
+
+.service-purchase-btn {
+    width: 100%;
+    padding: var(--spacing-3);
+    background: var(--primary-600);
+    color: white;
+    border: none;
+    border-radius: var(--radius-lg);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.service-purchase-btn:hover:not(:disabled) {
+    background: var(--primary-700);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.service-purchase-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .services-title {
+        font-size: 2rem;
+    }
+
+    .services-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .services-store-selector {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .services-store-select {
+        width: 100%;
+    }
+}

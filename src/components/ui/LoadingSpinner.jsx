@@ -1,9 +1,10 @@
-import React from 'react'
+import React from 'react';
 
-export default function LoadingSpinner() {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
-  }
+export default function LoadingSpinner({ size = 'md' }) {
+  return (
+    <div className={`spinner-container spinner-${size}`}>
+      <div className="spinner-circle"></div>
+      <p className="spinner-text">Loading...</p>
+    </div>
+  );
+}

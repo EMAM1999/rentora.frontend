@@ -1,64 +1,141 @@
-import React, { useState } from 'react'
+import React, { useState } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { FaMap } from 'react-icons/fa';
+import {
+  FaStore,
+  FaUser,
+  FaSignOutAlt,
+  FaSignInAlt,
+  FaUserPlus,
+  FaTachometerAlt,
+  FaComments,
+  FaChartLine,
+  FaBars,
+  FaTimes
+} from 'react-icons/fa';
 
-import appLogo from '../../assets/images/logo.png'
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../contexts/AuthContext'
-import { getHomePath } from '../../utils/paths'
-import { useConfigs } from '../../hooks'
+export function Navbar() {
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-export const Navbar = ({ active = true }) => {
-  const { configs } = useConfigs()
-  const { currentUser, logout } = useAuth()
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const toggleMenu = () => {
-    setMenuOpen(!menuOpen);
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+    setIsMenuOpen(false);
   };
 
-  return !active ? <></> : <>
+  const isActive = (path) => location.pathname === path;
+
+  return (
     <nav className="navbar">
-      <div className="navbar-container">
-        {/* Logo/Brand */}
-        <Link to={getHomePath(currentUser)} className="navbar-brand">
-          <img src={appLogo} alt={`${configs?.app?.name}`} className="navbar-logo" />
-          <span className="navbar-title">{configs?.app?.name}</span>
+      <div className="container navbar-container">
+        {/* Logo */}
+        <Link to="/" className="navbar-logo" onClick={() => setIsMenuOpen(false)}>
+          <FaStore className="navbar-logo-icon" />
+          <span>Rentora</span>
         </Link>
 
-        {/* Mobile Menu Button (Hamburger) */}
-        <button
-          className="mobile-menu-button"
-          onClick={toggleMenu}
-          aria-label="Toggle menu"
-        >
-          <span className={`menu-icon ${menuOpen ? 'open' : ''}`}></span>
-        </button>
-
-        {/* Navigation Links */}
-        <div className={`navbar-links ${menuOpen ? 'active' : ''}`}>
+        {/* Desktop Navigation */}
+        <div className="navbar-desktop">
           <Link to="/map" className="navbar-link">
-            <span className="link-icon">📍</span>
-            <span className="link-text">View Map</span>
+            <FaMap /> Map
           </Link>
-          <Link to="/stores" className="navbar-link">
-            <span className="link-icon">🛍️</span>
-            <span className="link-text">Browse Stores</span>
+          <Link to="/stores" className={`navbar-link ${isActive('/stores') ? 'navbar-link-active' : ''}`}>
+            Browse Stores
+          </Link>
+          <Link to="/services" className={`navbar-link ${isActive('/services') ? 'navbar-link-active' : ''}`}>
+            Services
           </Link>
 
-          {/* Conditional rendering based on auth */}
-          {currentUser ?
+          {isAuthenticated ? (
+            <div className="navbar-user-section">
+              <Link to="/dashboard" className={`navbar-link ${isActive('/dashboard') ? 'navbar-link-active' : ''}`}>
+                <FaTachometerAlt /> Dashboard
+              </Link>
+              <Link to="/chat" className={`navbar-link ${isActive('/chat') ? 'navbar-link-active' : ''}`}>
+                <FaComments /> Chat
+              </Link>
+              <Link to="/analytics" className={`navbar-link ${isActive('/analytics') ? 'navbar-link-active' : ''}`}>
+                <FaChartLine /> Analytics
+              </Link>
+              <Link to="/profile" className="navbar-user">
+                <div className="navbar-avatar">
+                  {user?.full_name?.charAt(0) || 'U'}
+                </div>
+                <span className="navbar-username">{user?.full_name}</span>
+              </Link>
+              <button onClick={handleLogout} className="navbar-logout-btn">
+                <FaSignOutAlt /> Logout
+              </button>
+            </div>
+          ) : (
+            <div className="navbar-auth-buttons">
+              <Link to="/login" className="navbar-login-btn">
+                <FaSignInAlt /> Login
+              </Link>
+              <Link to="/register" className="navbar-register-btn">
+                <FaUserPlus /> Register
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          className="navbar-mobile-btn"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+        >
+          {isMenuOpen ? <FaTimes /> : <FaBars />}
+        </button>
+      </div>
+
+      {/* Mobile Navigation */}
+      <div className={`navbar-mobile ${isMenuOpen ? 'navbar-mobile-open' : ''}`}>
+        <div className="container">
+          <Link to="/map" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
+            <FaMap /> Map
+          </Link>
+          <Link to="/stores" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
+            Browse Stores
+          </Link>
+          <Link to="/services" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
+            Services
+          </Link>
+
+          {isAuthenticated ? (
             <>
-              <Link to="/account" className="navbar-btn">My Account</Link>
-              <button onClick={logout} className="navbar-btn">Logout</button>
+              <Link to="/dashboard" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
+                <FaTachometerAlt /> Dashboard
+              </Link>
+              <Link to="/chat" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
+                <FaComments /> Chat
+              </Link>
+              <Link to="/analytics" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
+                <FaChartLine /> Analytics
+              </Link>
+              <Link to="/profile" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
+                <FaUser /> Profile
+              </Link>
+              <hr className="navbar-mobile-divider" />
+              <button onClick={handleLogout} className="navbar-mobile-logout">
+                <FaSignOutAlt /> Logout
+              </button>
             </>
-            :
+          ) : (
             <>
-              <Link to="/login" className="navbar-link">Login</Link>
-              <Link to="/signup" className="navbar-btn">Sign Up</Link>
-              <Link to="/signup?role=owner" className="navbar-btn">Become Seller</Link>
+              <Link to="/login" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
+                <FaSignInAlt /> Login
+              </Link>
+              <Link to="/register" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
+                <FaUserPlus /> Register
+              </Link>
             </>
-          }
+          )}
         </div>
       </div>
     </nav>
-  </>
+  );
 }

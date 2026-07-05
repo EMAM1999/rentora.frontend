@@ -1,0 +1,334 @@
+.dashboard {
+  padding: var(--spacing-8) 0;
+}
+
+.dashboard-welcome {
+  background: linear-gradient(135deg, var(--primary-600), var(--primary-800));
+  border-radius: var(--radius-2xl);
+  padding: var(--spacing-8);
+  color: white;
+  margin-bottom: var(--spacing-8);
+}
+
+.dashboard-welcome-title {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.dashboard-welcome-subtitle {
+  opacity: 0.9;
+  margin-top: var(--spacing-2);
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-6);
+  margin-bottom: var(--spacing-8);
+}
+
+.dashboard-stat-card {
+  background: white;
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-6);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dashboard-stat-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-stat-label {
+  font-size: 0.875rem;
+  color: var(--gray-500);
+}
+
+.dashboard-stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.dashboard-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dashboard-stat-icon-blue {
+  background: var(--primary-100);
+  color: var(--primary-600);
+}
+
+.dashboard-stat-icon-green {
+  background: #d1fae5;
+  color: var(--success-500);
+}
+
+.dashboard-stat-icon-yellow {
+  background: #fef3c7;
+  color: var(--warning-500);
+}
+
+.dashboard-stat-icon-purple {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+.dashboard-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-8);
+}
+
+.dashboard-action-card {
+  background: white;
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-4);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  text-decoration: none;
+  color: inherit;
+  transition: all var(--transition-base);
+}
+
+.dashboard-action-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.dashboard-action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dashboard-action-icon-blue {
+  background: var(--primary-100);
+  color: var(--primary-600);
+}
+
+.dashboard-action-icon-green {
+  background: #d1fae5;
+  color: var(--success-500);
+}
+
+.dashboard-action-icon-purple {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+.dashboard-action-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-action-title {
+  font-weight: 600;
+  color: var(--gray-800);
+}
+
+.dashboard-action-subtitle {
+  font-size: 0.875rem;
+  color: var(--gray-500);
+}
+
+.dashboard-stores-section {
+  background: white;
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-6);
+  box-shadow: var(--shadow-sm);
+}
+
+.dashboard-stores-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-6);
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+}
+
+.dashboard-stores-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.dashboard-stores-empty {
+  text-align: center;
+  padding: var(--spacing-12) 0;
+}
+
+.dashboard-stores-empty-icon {
+  font-size: 4rem;
+  color: var(--gray-300);
+  margin-bottom: var(--spacing-4);
+}
+
+.dashboard-stores-empty-text {
+  color: var(--gray-500);
+}
+
+.dashboard-stores-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-6);
+}
+
+.dashboard-store-item {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: all var(--transition-base);
+}
+
+.dashboard-store-item:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.dashboard-store-image {
+  height: 160px;
+  background: linear-gradient(135deg, var(--primary-400), var(--primary-600));
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-store-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dashboard-store-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 3rem;
+}
+
+.dashboard-store-status {
+  position: absolute;
+  top: var(--spacing-2);
+  right: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(4px);
+}
+
+.dashboard-store-status-active {
+  background: var(--success-500);
+}
+
+.dashboard-store-status-inactive {
+  background: var(--gray-100);
+}
+
+.dashboard-store-status-pending {
+  background: var(--warning-500);
+}
+
+.dashboard-store-content {
+  padding: var(--spacing-4);
+}
+
+.dashboard-store-name {
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: var(--gray-900);
+}
+
+.dashboard-store-type {
+  font-size: 0.875rem;
+  color: var(--gray-500);
+}
+
+.dashboard-store-meta {
+  display: flex;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-2);
+  font-size: 0.875rem;
+  color: var(--gray-500);
+}
+
+.dashboard-store-meta span {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.dashboard-store-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-3);
+}
+
+.dashboard-store-action {
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.dashboard-store-action-view {
+  background: var(--gray-100);
+  color: var(--gray-700);
+}
+
+.dashboard-store-action-view:hover {
+  background: var(--gray-200);
+}
+
+.dashboard-store-action-edit {
+  background: var(--primary-100);
+  color: var(--primary-600);
+}
+
+.dashboard-store-action-edit:hover {
+  background: var(--primary-200);
+}
+
+.dashboard-store-action-analytics {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+.dashboard-store-action-analytics:hover {
+  background: #ddd6fe;
+}
+
+@media (max-width: 768px) {
+  .dashboard-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dashboard-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-stores-grid {
+    grid-template-columns: 1fr;
+  }
+}

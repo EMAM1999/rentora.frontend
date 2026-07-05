@@ -1,69 +1,130 @@
-import React from 'react'
-
-import { createContext, useContext, useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { createPostRequest } from "../services/request"
+import React, { createContext, useState, useContext, useEffect } from 'react';
+import api from '../services/api';
+import toast from 'react-hot-toast';
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
-  const [currentUser, setCurrentUser] = useState(null);
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const [token, setToken] = useState(localStorage.getItem('token'));
 
+  // Set up axios interceptor for token
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem('user'));
-    if (user) setCurrentUser(user);
-    setLoading(false);
-  }, []);
+    if (token) {
+      api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      localStorage.setItem('token', token);
+      loadUser();
+    } else {
+      delete api.defaults.headers.common['Authorization'];
+      localStorage.removeItem('token');
+      setUser(null);
+      setLoading(false);
+    }
+  }, [token]);
 
-  const signup = async ({ name, email, password, rule }, setLoading = () => { }, setError = () => { }) => {
-    createPostRequest({ endPoint: "/auth/signup" })({
-      body: { username: name, email, password, rule },
-
-      onSuccess: (data) => {
-        if (!data) {
-          setError('Registration failed');
-        } else {
-          navigate('/login');
-        }
-      },
-      onFailure: (err) => setError(err.data.message),
-      setIsLoading: setLoading,
-    })
+  const loadUser = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get('/auth/me');
+      setUser(response.data.user);
+    } catch (error) {
+      console.error('Failed to load user:', error);
+      logout();
+    } finally {
+      setLoading(false);
+    }
   };
-  const login = async ({ email, password }, setLoading = () => { }, setError = () => { }) => {
-    createPostRequest({ endPoint: "/auth/login" })({
-      body: { email, password },
 
-      onSuccess: (data) => {
-        if (!data) {
-          setError('Invalid email or password');
-        } else {
-          localStorage.setItem('user', JSON.stringify(data.user));
-          localStorage.setItem('token', data.token);
-          setCurrentUser(data.user);
-          
-          navigate('/');
-        }
-      },
-      onFailure: (err) => setError(err?.data?.message),
-      setIsLoading: setLoading,
-    })
+  const register = async (userData) => {
+    try {
+      const response = await api.post('/auth/register', userData);
+      const { token, user } = response.data;
+      setToken(token);
+      setUser(user);
+      toast.success('Registration successful! Welcome to Rentora! 🎉');
+      return { success: true, user };
+    } catch (error) {
+      const message = error.response?.data?.message || 'Registration failed';
+      toast.error(message);
+      return { success: false, error: message };
+    }
+  };
+
+  const login = async (email, password) => {
+    try {
+      const response = await api.post('/auth/login', { email, password });
+      const { token, user } = response.data;
+      setToken(token);
+      setUser(user);
+      toast.success(`Welcome back, ${user.full_name}! 👋`);
+      return { success: true, user };
+    } catch (error) {
+      const message = error.response?.data?.message || 'Login failed';
+      toast.error(message);
+      return { success: false, error: message };
+    }
   };
 
   const logout = () => {
-    localStorage.removeItem('user');
+    setToken(null);
+    setUser(null);
+    delete api.defaults.headers.common['Authorization'];
     localStorage.removeItem('token');
-    setCurrentUser(null);
-    navigate('/login');
+    toast.success('Logged out successfully');
+  };
+
+  const updateProfile = async (data) => {
+    try {
+      const response = await api.put('/users/me', data);
+      setUser(response.data.user);
+      toast.success('Profile updated successfully!');
+      return { success: true };
+    } catch (error) {
+      const message = error.response?.data?.message || 'Update failed';
+      toast.error(message);
+      return { success: false, error: message };
+    }
+  };
+
+  const changePassword = async (current_password, new_password) => {
+    try {
+      await api.put('/users/me/password', { current_password, new_password });
+      toast.success('Password changed successfully!');
+      return { success: true };
+    } catch (error) {
+      const message = error.response?.data?.message || 'Password change failed';
+      toast.error(message);
+      return { success: false, error: message };
+    }
+  };
+
+  const value = {
+    user,
+    setUser,
+    loading,
+    isAuthenticated: !!user,
+    register,
+    login,
+    logout,
+    updateProfile,
+    changePassword,
+    token
   };
 
   return (
-    <AuthContext.Provider value={{ currentUser, login, signup, logout, loading }}>
-      {!loading && children}
+    <AuthContext.Provider value={value}>
+      {children}
     </AuthContext.Provider>
   );
 }
 
-export const useAuth = () => useContext(AuthContext);
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+}
+
+export default AuthContext;

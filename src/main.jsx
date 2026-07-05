@@ -9,7 +9,7 @@ if (loadingElement) {
     loadingElement.style.opacity = '0';
     setTimeout(() => {
         loadingElement.remove();
-    }, 500); // Match this with your CSS transition time
+    }, 500);
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
