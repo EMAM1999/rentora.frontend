@@ -21,7 +21,7 @@ const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage/AnalyticsPage'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage/ServicesPage'));
 const MapPage = lazy(() => import('./pages/MapPage/MapPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage/NotFoundPage'));
-const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 
 export function AppRoutes() {
   return (
