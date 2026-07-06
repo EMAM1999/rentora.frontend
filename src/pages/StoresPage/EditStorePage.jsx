@@ -4,6 +4,7 @@ import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import StoreTypeSelect from '../../components/search/StoreTypeSelect';
 
 export default function EditStorePage() {
   const { id } = useParams();
@@ -13,7 +14,8 @@ export default function EditStorePage() {
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
-    store_type: '',
+    category_id: '',
+    type_id: '',
     description: '',
     address: '',
     latitude: '',
@@ -33,7 +35,7 @@ export default function EditStorePage() {
     try {
       const response = await api.get(`/stores/${id}`);
       const store = response.data.store;
-      
+
       // Check if user is owner
       if (user?.id !== store.owner_user_id) {
         toast.error('You are not authorized to edit this store');
@@ -43,7 +45,8 @@ export default function EditStorePage() {
 
       setFormData({
         name: store.name || '',
-        store_type: store.store_type || '',
+        type_id: store.type_id || '',
+        category_id: store.category_id || '',
         description: store.description || '',
         address: store.address || '',
         latitude: store.latitude || '',
@@ -90,11 +93,11 @@ export default function EditStorePage() {
   return (
     <div className="edit-store">
       <h1 className="edit-store-title">Edit Store</h1>
-      
+
       <form onSubmit={handleSubmit} className="edit-store-form">
         <div className="edit-store-section">
           <h2 className="edit-store-section-title">Basic Information</h2>
-          
+
           <div className="edit-store-grid">
             <div className="edit-store-form-group">
               <label className="edit-store-label">Store Name <span className="required">*</span></label>
@@ -110,14 +113,25 @@ export default function EditStorePage() {
 
             <div className="edit-store-form-group">
               <label className="edit-store-label">Store Type <span className="required">*</span></label>
-              <input
+              { console.log(formData.category_id)}
+              <StoreTypeSelect
+                onChange={ handleChange}
+                value={formData.type_id}
+                categoryFilter={formData.category_id}
+                className="edit-store-input"
+                placeholder='Store Type'
+                showCounts={true}
+                required
+              />
+
+              {/* <input
                 type="text"
-                name="store_type"
-                value={formData.store_type}
+                name="type_id"
+                value={formData.type_id}
                 onChange={handleChange}
                 className="edit-store-input"
                 required
-              />
+              /> */}
             </div>
           </div>
 
@@ -135,7 +149,7 @@ export default function EditStorePage() {
 
         <div className="edit-store-section">
           <h2 className="edit-store-section-title">Location</h2>
-          
+
           <div className="edit-store-form-group">
             <label className="edit-store-label">Address <span className="required">*</span></label>
             <input
@@ -176,7 +190,7 @@ export default function EditStorePage() {
 
         <div className="edit-store-section">
           <h2 className="edit-store-section-title">Contact Information</h2>
-          
+
           <div className="edit-store-grid">
             <div className="edit-store-form-group">
               <label className="edit-store-label">Contact Email</label>
@@ -214,7 +228,6 @@ export default function EditStorePage() {
 
         <div className="edit-store-section">
           <h2 className="edit-store-section-title">Working Hours</h2>
-          <p className="edit-store-hint">Enter working hours as JSON</p>
           <textarea
             name="working_hours"
             value={formData.working_hours}

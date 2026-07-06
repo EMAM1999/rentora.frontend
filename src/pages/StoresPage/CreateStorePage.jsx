@@ -4,6 +4,7 @@ import api from '../../services/api';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { FaPlus, FaTrash, FaClock } from 'react-icons/fa';
+import StoreTypeSelect from '../../components/search/StoreTypeSelect';
 
 export default function CreateStorePage() {
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ export default function CreateStorePage() {
 
   const [formData, setFormData] = useState({
     name: '',
+    category_id: '',
     type_id: '',
     description: '',
     address: '',
@@ -131,6 +133,63 @@ export default function CreateStorePage() {
 
           <div className="create-store-grid">
             <div className="create-store-form-group">
+              <label className="create-store-label">Store Category<span className="required">*</span></label>
+              <select
+                name="category_id"
+                value={formData.category_id}
+                onChange={handleChange}
+                className="create-store-select"
+                required
+              >
+                <option value="">Select a store category</option>
+
+                {/* Show categories as optgroups */}
+                {storeCategories.map(category => {
+                  const typesInCategory = storeTypes.filter(t => t.category_id === category.id);
+                  if (typesInCategory.length === 0) return null;
+                  return (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  );
+                })}
+              </select>
+              {/* {formData.type_id && (
+                <p className="create-store-hint">
+                  {storeTypes.find(t => t.id === parseInt(formData.type_id))?.category_name && (
+                    <>Category: {storeTypes.find(t => t.id === parseInt(formData.type_id))?.category_name}</>
+                  )}
+                </p> 
+              )}*/}
+            </div>
+
+            <div className="create-store-form-group">
+              <label className="create-store-label">Store Type <span className="required">*</span></label>
+
+              {console.log(formData.type)}
+              <StoreTypeSelect
+                value={formData.type_id}
+                onChange={(e) => {
+                  setFormData({ ...formData, "type_id": e.target.value });
+                }}
+                className="create-store-select"
+                showCounts={true}
+                placeholder="Store Type"
+                categoryFilter={formData.category_id}
+              />
+
+              {/* {formData.type_id && (
+                <p className="create-store-hint">
+                  {storeTypes.find(t => t.id === parseInt(formData.type_id))?.category_name && (
+                    <>Category: {storeTypes.find(t => t.id === parseInt(formData.type_id))?.category_name}</>
+                  )}
+                </p>
+              )} */}
+            </div>
+          </div>
+
+          <div className="create-store-form-group">
+            <div className="create-store-form-group">
               <label className="create-store-label">Store Name <span className="required">*</span></label>
               <input
                 type="text"
@@ -141,41 +200,6 @@ export default function CreateStorePage() {
                 required
                 placeholder="My Awesome Store"
               />
-            </div>
-
-            <div className="create-store-form-group">
-              <label className="create-store-label">Store Type <span className="required">*</span></label>
-              <select
-                name="type_id"
-                value={formData.type_id}
-                onChange={handleChange}
-                className="create-store-select"
-                required
-              >
-                <option value="">Select a store type</option>
-
-                {/* Show categories as optgroups */}
-                {storeCategories.map(category => {
-                  const typesInCategory = storeTypes.filter(t => t.category_id === category.id);
-                  if (typesInCategory.length === 0) return null;
-                  return (
-                    <optgroup key={category.id} label={category.icon+" "+category.name}>
-                      {typesInCategory.map(type => (
-                        <option key={type.id} value={type.id}>
-                          {type.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  );
-                })}
-              </select>
-              {formData.type_id && (
-                <p className="create-store-hint">
-                  {storeTypes.find(t => t.id === parseInt(formData.type_id))?.category_name && (
-                    <>Category: {storeTypes.find(t => t.id === parseInt(formData.type_id))?.category_name}</>
-                  )}
-                </p>
-              )}
             </div>
           </div>
 
@@ -211,7 +235,7 @@ export default function CreateStorePage() {
 
           <div className="create-store-grid">
             <div className="create-store-form-group">
-              <label className="create-store-label">Latitude</label>
+              <label className="create-store-label">Latitude <span className="required">*</span></label>
               <input
                 type="number"
                 name="latitude"
@@ -223,7 +247,7 @@ export default function CreateStorePage() {
               />
             </div>
             <div className="create-store-form-group">
-              <label className="create-store-label">Longitude</label>
+              <label className="create-store-label">Longitude<span className="required">*</span></label>
               <input
                 type="number"
                 name="longitude"

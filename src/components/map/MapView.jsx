@@ -7,6 +7,7 @@ import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import 'leaflet/dist/leaflet.css';
+import StoreTypeSelect from '../search/StoreTypeSelect';
 
 // Fix for default marker icons in Leaflet with React
 delete L.Icon.Default.prototype._getIconUrl;
@@ -232,23 +233,19 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
               <FaStore className="filter-icon" />
               Store Type
             </label>
-            <select
-              value={filterType}
-              onChange={(e) => {
+            <StoreTypeSelect
+            onChange={(e) => {
                 setFilterType(e.target.value);
                 if (userLocation) {
                   fetchStores();
                 }
               }}
-              className="filter-select"
-            >
-              <option value="">All Types</option>
-              {storeTypes.map((type) => (
-                <option key={type.store_type} value={type.store_type}>
-                  {type.store_type} ({type.count})
-                </option>
-              ))}
-            </select>
+              value={ filterType}
+              className='filter-select'
+              key="store_type"
+              placeholder='All Types'
+              showCounts={true}
+            />
           </div>
 
           {/* Distance Filter */}

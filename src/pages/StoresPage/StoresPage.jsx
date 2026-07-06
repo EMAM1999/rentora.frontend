@@ -6,6 +6,7 @@ import StoreCard from '../../components/common/StoreCard';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { useAuth } from '../../contexts/AuthContext';
 import Announcements from '../../components/common/Announcements';
+import StoreTypeSelect from '../../components/search/StoreTypeSelect';
 
 export default function StoresPage() {
   const [stores, setStores] = useState([]);
@@ -104,7 +105,15 @@ export default function StoresPage() {
           />
         </div>
 
-        <select
+        <StoreTypeSelect
+          value={filters.type}
+          onChange={handleFilterChange}
+          className="stores-select"
+          showCounts={true}
+          placeholder="All Types"
+          // categoryFilter="Restaurant"
+        />
+        {/* <select
           name="type"
           value={filters.type}
           onChange={handleFilterChange}
@@ -116,7 +125,7 @@ export default function StoresPage() {
               {type.name} ({type.store_count})
             </option>
           ))}
-        </select>
+        </select> */}
 
         <select
           name="sort"
