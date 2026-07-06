@@ -4,6 +4,7 @@ import { FaStore, FaUsers, FaChartLine, FaComments, FaArrowRight } from 'react-i
 import api from '../../services/api';
 import StoreCard from '../../components/common/StoreCard';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import Announcements from '../../components/common/Announcements';
 
 export default function HomePage() {
   const [featuredStores, setFeaturedStores] = useState([]);
@@ -26,6 +27,16 @@ export default function HomePage() {
 
   return (
     <div className="home-page">
+
+      {/* Featured Announcements - Large banner style */}
+      <Announcements
+        featured={true}
+        showControls={true}
+        showDismiss={true}
+        className="featured"
+      />
+
+
       {/* Hero Section */}
       <section className="hero-section">
         <div className="container text-center">

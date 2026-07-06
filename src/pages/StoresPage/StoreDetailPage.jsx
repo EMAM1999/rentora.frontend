@@ -9,6 +9,7 @@ import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import toast from 'react-hot-toast';
+import Announcements from '../../components/common/Announcements';
 
 export default function StoreDetailPage() {
   const { id } = useParams();
@@ -358,6 +359,13 @@ export default function StoreDetailPage() {
 
         {/* Sidebar */}
         <div className="store-detail-sidebar">
+
+          {/* Announcements in sidebar */}
+          <Announcements
+            showControls={false}
+            showDismiss={true}
+          />
+
           <div className="store-detail-sidebar-card">
             {isOwner ? (
               <>

@@ -5,6 +5,7 @@ import api from '../../services/api';
 import StoreCard from '../../components/common/StoreCard';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { useAuth } from '../../contexts/AuthContext';
+import Announcements from '../../components/common/Announcements';
 
 export default function StoresPage() {
   const [stores, setStores] = useState([]);
@@ -72,6 +73,12 @@ export default function StoresPage() {
 
   return (
     <div className="stores-page">
+      {/* Regular Announcements */}
+      <Announcements
+        showControls={true}
+        showDismiss={true}
+      />
+
       <div className="stores-header">
         <div>
           <h1 className="stores-title">Browse Stores</h1>
