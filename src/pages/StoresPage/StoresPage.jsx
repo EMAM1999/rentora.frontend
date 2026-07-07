@@ -7,7 +7,7 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { useAuth } from '../../contexts/AuthContext';
 import Announcements from '../../components/common/Announcements';
 import StoreTypeSelect from '../../components/search/StoreTypeSelect';
-import { getApprovedStoresRequest } from '../../services/requests/stores';
+import { getApprovedStoresRequest, getStoresTypesRequest } from '../../services/requests/stores';
 
 export default function StoresPage() {
   const [stores, setStores] = useState([]);
@@ -17,7 +17,6 @@ export default function StoresPage() {
     type: '',
     sort: 'newest'
   });
-  const [storeTypes, setStoreTypes] = useState([]);
   const [pagination, setPagination] = useState({
     currentPage: 1,
     totalPages: 0,
@@ -27,7 +26,6 @@ export default function StoresPage() {
 
   useEffect(() => {
     fetchStores();
-    fetchStoreTypes();
   }, [filters, pagination.currentPage]);
 
   const fetchStores = async () => {
@@ -61,14 +59,6 @@ export default function StoresPage() {
     }
   };
 
-  const fetchStoreTypes = async () => {
-    try {
-      const response = await api.get('/stores/types');
-      setStoreTypes(response.data.types || []);
-    } catch (error) {
-      console.error('Failed to fetch store types:', error);
-    }
-  };
 
   const handleFilterChange = (e) => {
     setFilters({ ...filters, [e.target.name]: e.target.value });

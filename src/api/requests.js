@@ -1,4 +1,54 @@
+import { getObjectStorage, isExistStorage, setObjectStorage } from "../utils/Storage";
 import apiClient from "./apiClient";
+
+export const createCachableGetRequest =
+  ({
+    api = apiClient,
+    endPoint,
+    action = (_) => _,
+    ifSuccess = (_) => _,
+    ifFailure = (_) => _,
+  } = {}) =>
+    ({
+      id = "",
+      params = {},
+      onSuccess = (_) => _,
+      onFailure = (_) => _,
+      setData = (_) => _,
+      setIsLoading = (_) => _,
+      setError = (_) => _,
+      dataAction = (_) => _,
+    } = {}) => {
+      setIsLoading(true);
+      const key = endPoint.replace(":id", id.toString());
+
+      if (isExistStorage(key)) {
+        const data = getObjectStorage(key);
+        setData(data);
+        onSuccess(data);
+        setIsLoading(false);
+        return;
+      }
+      createGetRequest({
+        api,
+        endPoint,
+        action,
+        ifSuccess,
+        ifFailure,
+      })({
+        id,
+        params,
+        onSuccess,
+        onFailure,
+        setData: (data) => {
+          setObjectStorage(key, data);
+          setData(data);
+        },
+        setIsLoading,
+        setError,
+        dataAction,
+      });
+    };
 
 export const createGetRequest =
   ({

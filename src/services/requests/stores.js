@@ -1,12 +1,20 @@
 import { createDeleteRequest, createGetRequest, createPostRequest, createUpdateRequest } from "../../api";
 import apiClient from "../../api/apiClient";
+import { createCachableGetRequest } from "../../api/requests";
+import { getObjectStorage, isExistStorage, removeStorage, setObjectStorage } from "../../utils/Storage";
 
 export const getApprovedStoresRequest = createGetRequest({
     endPoint: "/stores"
 });
-export const getStoresTypesRequest = createGetRequest({
-    endPoint: "/admin/store-types"
+export const getStoresTypesRequest = createCachableGetRequest({
+    endPoint: "/stores/types",
+    ifSuccess: (data) => {
+        console.log("\n\n\n\n\n")
+        console.log("request")
+        console.log("\n\n\n\n\n")
+    }
 });
+
 export const getStoreAvailableServicesRequest = createGetRequest({
     endPoint: "/stores/:id/available-services"
 });
@@ -36,4 +44,7 @@ export const deleteStoreRequest = createDeleteRequest({
     ifSuccess: (_) => toast.success('Store deleted successfully'),
     ifFailure: (error) => toast.error(error?.data?.message || 'Failed to delete store')
 });
-export const postStoreTypeRequest = createPostRequest({ endPoint: "/admin/store-types" });
+export const postStoreTypeRequest = createPostRequest({
+    endPoint: "/admin/store-types",
+    ifSuccess: (_) => removeStorage("/stores/types")
+});

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/xapi';
+import { getStoresTypesRequest } from '../../services/requests/stores';
 
 export default function StoreTypeSelect({
     value,
@@ -12,25 +13,26 @@ export default function StoreTypeSelect({
 }) {
     const [storeTypes, setStoreTypes] = useState([]);
     const [storeCategories, setStoreCategories] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         fetchStoreData();
     }, []);
 
     const fetchStoreData = async () => {
-        try {
-            setLoading(true);
-            // Fetch both types and categories
-            const typesResponse = await api.get('/stores/types');
-
-            setStoreTypes(typesResponse.data.types || []);
-            setStoreCategories(typesResponse.data.categories || []);
-        } catch (error) {
-            console.error('Failed to fetch store data:', error);
-        } finally {
-            setLoading(false);
-        }
+        getStoresTypesRequest(
+            {
+                setIsLoading: setLoading,
+                onSuccess: (data) => {
+                    // setStoreTypes([])
+                    // setStoreCategories([]);
+                    setStoreTypes(data.types || []);
+                    setStoreCategories(data.categories || []);
+                },
+                onFailure: (error) =>
+                    console.error('Failed to fetch store types:', error.data.message)
+            }
+        )
     };
 
     // Get filtered types based on category filter

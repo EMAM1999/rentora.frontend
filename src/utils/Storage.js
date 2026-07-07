@@ -18,6 +18,11 @@ export const getObjectStorage = (key) => {
     }
 }
 
+export const isExistStorage = (key) => {
+    const data = getStorage(key)
+    return data != null && data != "";
+}
+
 export const setObjectStorage = (key, value) => {
     try {
         localStorage.setItem(key, JSON.stringify(value));
