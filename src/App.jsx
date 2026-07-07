@@ -4,12 +4,12 @@ import { AppRoutes } from './routes';
 import { AuthProvider } from './contexts/AuthContext';
 import { Toaster } from 'react-hot-toast';
 
-export default function App() {
+const App = () => {
   return (
     <BrowserRouter>
       <AuthProvider>
         <AppRoutes />
-        <Toaster 
+        <Toaster
           position="top-right"
           toastOptions={{
             duration: 4000,
@@ -37,3 +37,6 @@ export default function App() {
     </BrowserRouter>
   );
 }
+
+
+export default React.memo(App);

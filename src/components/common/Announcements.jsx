@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../services/api';
+// import api from '../../services/xapi';
 import { FaBullhorn, FaTimes, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { getAnnouncementsRequest } from '../../services/requests/Announcements';
 
 export default function Announcements({
   limit = 5,
@@ -11,7 +12,7 @@ export default function Announcements({
   featured = null
 }) {
   const [announcements, setAnnouncements] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [dismissedIds, setDismissedIds] = useState([]);
 
@@ -24,18 +25,22 @@ export default function Announcements({
 
   const fetchAnnouncements = async () => {
     try {
-      const url = featured == null ?
-        '/admin/announcements'
-        : (featured ?
-          '/admin/announcements?featured=true' :
-          '/admin/announcements?featured=false'
-        );
-      const response = await api.get(url);
-      setAnnouncements(response.data.announcements || []);
+
+      getAnnouncementsRequest({
+        endPoint: '/admin/announcements',
+        params: {
+          "featured": featured
+        },
+        setIsLoading: setLoading,
+        onSuccess: (data) => {
+          setAnnouncements(data.announcements || []);
+        }
+      });
+
     } catch (error) {
       console.error('Failed to fetch announcements:', error);
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   };
 

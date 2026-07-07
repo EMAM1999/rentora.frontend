@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
+import api from '../../services/xapi';
 
 export default function StoreTypeSelect({
     value,
@@ -100,7 +100,7 @@ export default function StoreTypeSelect({
             onChange={onChange}
             className={className}
             disabled={loading}
-            params
+            {...params}
         >
             <option value="">{placeholder}</option>
             {groupedData.map(category => (

@@ -5,11 +5,12 @@ import {
   FaClock, FaArrowLeft, FaComments, FaChartLine,
   FaEdit, FaTrash, FaPlus
 } from 'react-icons/fa';
-import api from '../../services/api';
+// import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import toast from 'react-hot-toast';
 import Announcements from '../../components/common/Announcements';
+import { deleteStoreRequest, getApprovedStoresRequest, getStoreAvailableServicesRequest, getStoreRequest, postReviewRequest, postServiceRequest } from '../../services/requests/stores';
 
 export default function StoreDetailPage() {
   const { id } = useParams();
@@ -28,6 +29,12 @@ export default function StoreDetailPage() {
   const [availableServices, setAvailableServices] = useState([]);
   const [showServiceModal, setShowServiceModal] = useState(false);
 
+  const [isOwner, setIsOwner] = useState(false);
+
+  useEffect(() => {
+    setIsOwner(user?.id != null && user?.id === store?.owner_user_id);
+  }, [user, store]);
+
 
   useEffect(() => {
     if (store && isOwner) {
@@ -41,68 +48,71 @@ export default function StoreDetailPage() {
 
   const fetchStoreServices = async () => {
     try {
-      const response = await api.get(`/stores/${id}/available-services`);
-      setAvailableServices(response.data.services || []);
+      getStoreAvailableServicesRequest({
+        id: id,
+        setIsLoading: setLoading,
+        onSuccess: (data) => {
+          setAvailableServices(data.services || []);
+        }
+      })
+
     } catch (error) {
       console.error('Failed to fetch services:', error);
     }
   };
 
   const handlePurchaseService = async (serviceId) => {
-    try {
-      await api.post(`/stores/${id}/services`, { service_id: serviceId });
-      toast.success('Service purchased successfully!');
-      fetchStoreServices();
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to purchase service');
-    }
+    postServiceRequest({
+      id,
+      params: { service_id: serviceId },
+      onSuccess: (_) => {
+        fetchStoreServices();
+      }
+    })
   };
 
   const fetchStoreDetails = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get(`/stores/${id}`);
-      setStore(response.data.store);
-    } catch (error) {
-      console.error('Failed to fetch store:', error);
-      toast.error('Store not found');
-      navigate('/stores');
-    } finally {
-      setLoading(false);
-    }
+    getStoreRequest({
+      id,
+      setIsLoading: setLoading,
+      onSuccess: (data) => {
+        setStore(data.store);
+      },
+      onFailure: (error) => {
+        console.error('Failed to fetch store:', error)
+        navigate('/stores');
+      }
+    })
   };
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    try {
-      await api.post(`/reviews/store/${id}`, reviewData);
-      toast.success('Review submitted successfully!');
-      setShowReviewForm(false);
-      setReviewData({ rating: 5, title: '', comment: '' });
-      fetchStoreDetails();
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to submit review');
-    } finally {
-      setSubmitting(false);
-    }
+    postReviewRequest({
+      id,
+      params: reviewData,
+      setIsLoading: setSubmitting,
+      onSuccess: (_) => {
+        setShowReviewForm(false);
+        setReviewData({ rating: 5, title: '', comment: '' });;
+        fetchStoreDetails();
+      }
+    });
   };
 
   const handleDeleteStore = async () => {
     if (!confirm('Are you sure you want to delete this store?')) return;
-    try {
-      await api.delete(`/stores/${id}`);
-      toast.success('Store deleted successfully');
-      navigate('/dashboard');
-    } catch (error) {
-      toast.error('Failed to delete store');
-    }
+    deleteStoreRequest({
+      id,
+      onSuccess: () => {
+        navigate('/dashboard');
+      }
+    })
   };
 
   if (loading) return <LoadingSpinner />;
   if (!store) return null;
 
-  const isOwner = user?.id === store.owner_user_id;
 
   return (
     <div className="store-detail">
@@ -222,6 +232,7 @@ export default function StoreDetailPage() {
                                   <input
                                     type="time"
                                     value={hours?.open}
+                                    readOnly={true}
                                     disabled={false}
                                     className="working-hours-time"
                                   />
@@ -229,13 +240,12 @@ export default function StoreDetailPage() {
                                   <input
                                     type="time"
                                     value={hours?.close}
+                                    readOnly={true}
                                     disabled={false}
                                     className="working-hours-time"
                                   />
                                 </div>
                               </div>
-
-
                             ))
                           }
                         </div>

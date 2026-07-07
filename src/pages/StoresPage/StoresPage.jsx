@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FaSearch, FaPlus } from 'react-icons/fa';
-import api from '../../services/api';
+import api from '../../services/xapi';
 import StoreCard from '../../components/common/StoreCard';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { useAuth } from '../../contexts/AuthContext';
 import Announcements from '../../components/common/Announcements';
 import StoreTypeSelect from '../../components/search/StoreTypeSelect';
+import { getApprovedStoresRequest } from '../../services/requests/stores';
 
 export default function StoresPage() {
   const [stores, setStores] = useState([]);
@@ -31,7 +32,7 @@ export default function StoresPage() {
 
   const fetchStores = async () => {
     try {
-      setLoading(true);
+      // setLoading(true);
       const params = new URLSearchParams();
       if (filters.search) params.append('search', filters.search);
       if (filters.type) params.append('type', filters.type);
@@ -39,17 +40,24 @@ export default function StoresPage() {
       params.append('limit', 12);
       params.append('page', pagination.currentPage);
 
-      const response = await api.get(`/stores?${params}`);
-      setStores(response.data.stores || []);
-      setPagination({
-        currentPage: response.data.pagination?.currentPage || 1,
-        totalPages: response.data.pagination?.totalPages || 0,
-        totalItems: response.data.pagination?.totalItems || 0
-      });
+      getApprovedStoresRequest({
+        params,
+        setIsLoading: setLoading,
+        onSuccess: (data) => {
+          setStores(data.stores || []);
+          setPagination({
+            currentPage: data.pagination?.currentPage || 1,
+            totalPages: data.pagination?.totalPages || 0,
+            totalItems: data.pagination?.totalItems || 0
+          });
+        }
+      })
+      // const response = await api.get(`/stores?${params}`);
+      // setStores(response.data.stores || []);
     } catch (error) {
       console.error('Failed to fetch stores:', error);
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   };
 
@@ -111,7 +119,7 @@ export default function StoresPage() {
           className="stores-select"
           showCounts={true}
           placeholder="All Types"
-          // categoryFilter="Restaurant"
+        // categoryFilter="Restaurant"
         />
         {/* <select
           name="type"

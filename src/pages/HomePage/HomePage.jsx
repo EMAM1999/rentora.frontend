@@ -1,29 +1,34 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FaStore, FaUsers, FaChartLine, FaComments, FaArrowRight } from 'react-icons/fa';
-import api from '../../services/api';
 import StoreCard from '../../components/common/StoreCard';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Announcements from '../../components/common/Announcements';
+import { getApprovedStoresRequest } from '../../services/requests/stores';
 
 export default function HomePage() {
   const [featuredStores, setFeaturedStores] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetchFeaturedStores();
-  }, []);
-
-  const fetchFeaturedStores = async () => {
     try {
-      const response = await api.get('/stores?limit=10&sort=rating');
-      setFeaturedStores(response.data.stores || []);
+      getApprovedStoresRequest({
+        params: {
+          "limit": 10,
+          "sort": "rating"
+        },
+        setIsLoading: setLoading,
+        onSuccess: (data) => {
+          setFeaturedStores(data.stores || []);
+        }
+      });
     } catch (error) {
       console.error('Failed to fetch stores:', error);
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
-  };
+  }, []);
+
 
   return (
     <div className="home-page">
@@ -35,7 +40,6 @@ export default function HomePage() {
         showDismiss={true}
         className="featured"
       />
-
 
       {/* Hero Section */}
       <section className="hero-section">

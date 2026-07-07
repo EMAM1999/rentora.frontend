@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import api from '../../services/api';
+import api from '../../services/xapi';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
@@ -113,9 +113,9 @@ export default function EditStorePage() {
 
             <div className="edit-store-form-group">
               <label className="edit-store-label">Store Type <span className="required">*</span></label>
-              { console.log(formData.category_id)}
+              {console.log(formData.category_id)}
               <StoreTypeSelect
-                onChange={ handleChange}
+                onChange={handleChange}
                 value={formData.type_id}
                 categoryFilter={formData.category_id}
                 className="edit-store-input"
