@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import StoreTypeSelect from '../../components/search/StoreTypeSelect';
+import { WeekTimeCards } from '../../components/common/WeekTimeCards';
 
 export default function EditStorePage() {
   const { id } = useParams();
@@ -228,13 +229,16 @@ export default function EditStorePage() {
 
         <div className="edit-store-section">
           <h2 className="edit-store-section-title">Working Hours</h2>
-          <textarea
+          <WeekTimeCards
+            data={formData.working_hours}
+          />
+          {/* <textarea
             name="working_hours"
             value={formData.working_hours}
             onChange={handleChange}
             className="edit-store-textarea"
             rows="4"
-          />
+          /> */}
         </div>
 
         <div className="edit-store-section">

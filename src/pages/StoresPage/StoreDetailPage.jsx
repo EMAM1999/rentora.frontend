@@ -11,6 +11,7 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import toast from 'react-hot-toast';
 import Announcements from '../../components/common/Announcements';
 import { deleteStoreRequest, getApprovedStoresRequest, getStoreAvailableServicesRequest, getStoreRequest, postReviewRequest, postServiceRequest } from '../../services/requests/stores';
+import { WeekTimeCards } from '../../components/common/WeekTimeCards';
 
 export default function StoreDetailPage() {
   const { id } = useParams();
@@ -211,48 +212,9 @@ export default function StoreDetailPage() {
                     <div>
                       <p className="store-detail-info-label">Working Hours</p>
                       <pre className="store-detail-info-value" style={{ whiteSpace: 'pre-wrap', fontSize: '0.75rem' }}>
-
-
-
-                        <div className="working-hours-grid">
-                          {Object.entries(store.working_hours)
-                            .filter(([day, hours]) => hours?.open && hours?.close)
-                            .sort(([dayA], [dayB]) => {
-                              const days = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
-                              return days.indexOf(dayA) - days.indexOf(dayB);
-                            })
-                            .map(([day, hours]) => (
-                              <div key={day} className="working-hours-day"                          >
-                                <div className="working-hours-header">
-                                  <label className="working-hours-day-label">
-                                    {day.charAt(0).toUpperCase() + day.slice(1)}
-                                  </label>
-                                </div>
-                                <div className="working-hours-inputs"                           >
-                                  <input
-                                    type="time"
-                                    value={hours?.open}
-                                    readOnly={true}
-                                    disabled={false}
-                                    className="working-hours-time"
-                                  />
-                                  <span className="working-hours-separator">to</span>
-                                  <input
-                                    type="time"
-                                    value={hours?.close}
-                                    readOnly={true}
-                                    disabled={false}
-                                    className="working-hours-time"
-                                  />
-                                </div>
-                              </div>
-                            ))
-                          }
-                        </div>
-
-
-
-
+                        <WeekTimeCards
+                          data={store.working_hours}
+                        />
                       </pre>
                     </div>
                   </div>
