@@ -3,9 +3,9 @@ import React from 'react'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useState } from 'react';
-import api from '../../services/api';
 import L from 'leaflet';
 import { Link } from 'react-router-dom';
+import { getApprovedStoresRequest } from '../../services/requests/stores';
 
 
 const CustomMarker = ({ children, position, status }) => {
@@ -34,11 +34,9 @@ export function MapView() {
     const [center, setCenter] = useState([40.7128, -74.0060]); // Default center
 
     useEffect(() => {
-        const loadStores = async () => {
-            const data = await api.get('stores');
-            setStores(data);
-        };
-        loadStores();
+        getApprovedStoresRequest({
+            onSuccess: (data) => setStores(data.stores)
+        });
     }, []);
 
     return (

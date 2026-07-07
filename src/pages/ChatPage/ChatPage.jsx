@@ -1,17 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { FaShare, FaUser } from 'react-icons/fa';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import { getChatRequest, postMessageRequest } from '../../services/requests/Chats';
+import { getMyStoresRequest, getStoreRequest } from '../../services/requests/stores';
 
 export default function ChatPage() {
   const { storeId } = useParams();
   const { user } = useAuth();
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [stores, setStores] = useState([]);
   const [selectedStore, setSelectedStore] = useState(null);
@@ -35,60 +36,65 @@ export default function ChatPage() {
   };
 
   const fetchUserStores = async () => {
-    try {
-      const response = await api.get('/users/me/stores');
-      setStores(response.data.stores || []);
-      if (response.data.stores?.length > 0 && !storeId) {
-        // Auto-select first store if none selected
-        setSelectedStore(response.data.stores[0]);
-        fetchMessages(response.data.stores[0].id);
-      }
-    } catch (error) {
-      console.error('Failed to fetch stores:', error);
-    } finally {
-      setLoading(false);
-    }
+    getMyStoresRequest({
+      setIsLoading: setLoading,
+      onSuccess: (data) => {
+        setStores(data.stores || []);
+        if (data.stores?.length > 0 && !storeId) {
+          // Auto-select first store if none selected
+          setSelectedStore(data.stores[0]);
+          fetchMessages(data.stores[0].id);
+        }
+      },
+      onFailure: (error) => {
+        console.error('Failed to fetch stores:', error.data.message);
+      },
+    })
   };
 
   const fetchStoreDetails = async (id) => {
-    try {
-      const response = await api.get(`/stores/${id}`);
-      setSelectedStore(response.data.store);
-    } catch (error) {
-      console.error('Failed to fetch store:', error);
-    }
+    getStoreRequest({
+      id,
+      onSuccess: (data) => {
+        setSelectedStore(data.store);
+      },
+      onFailure: (error) => {
+        console.error('Failed to fetch store:', error.data.message);
+      }
+    });
   };
 
-  const fetchMessages = async (id) => {
-    try {
-      setLoading(true);
-      const response = await api.get(`/chat/store/${id}`);
-      setMessages(response.data.messages || []);
-    } catch (error) {
-      console.error('Failed to fetch messages:', error);
-    } finally {
-      setLoading(false);
-    }
+  const fetchMessages = (id) => {
+    getChatRequest({
+      id,
+      setIsLoading: setLoading,
+      onSuccess: (data) => setMessages(data.messages || []),
+      onFailure: (error) =>
+        console.error('Failed to fetch messages:', error.data.message)
+    })
   };
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
     if (!newMessage.trim() || !selectedStore) return;
 
-    setSending(true);
-    try {
-      await api.post(`/chat/store/${selectedStore.id}`, {
+    postMessageRequest({
+      id: selectedStore.id,
+      body: {
         message: newMessage.trim()
-      });
-      setNewMessage('');
-      // Refresh messages
-      await fetchMessages(selectedStore.id);
-      toast.success('Message sent!');
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to send message');
-    } finally {
-      setSending(false);
-    }
+      },
+      setIsLoading: setSending,
+      onSuccess: (_) => {
+        setNewMessage('');
+        // Refresh messages
+        toast.success('Message sent!');
+        fetchMessages(selectedStore.id);
+      },
+      onFailure: (error) => {
+        toast.error(error?.data?.message || 'Failed to send message');
+      }
+    })
+
   };
 
   const handleStoreSelect = (store) => {

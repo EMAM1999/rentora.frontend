@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../../services/xapi';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { FaPlus, FaTrash, FaClock } from 'react-icons/fa';
 import StoreTypeSelect from '../../components/search/StoreTypeSelect';
+import { getStoresTypesRequest, postNewStoreRequest } from '../../services/requests/stores';
 
 export default function CreateStorePage() {
   const navigate = useNavigate();
@@ -45,17 +45,18 @@ export default function CreateStorePage() {
   }, []);
 
   const fetchStoreTypes = async () => {
-    try {
-      setLoadingTypes(true);
-      const response = await api.get('/stores/types');
-      setStoreTypes(response.data.types || []);
-      setStoreCategories(response.data.categories || []);
-    } catch (error) {
-      console.error('Failed to fetch store types:', error);
-      toast.error('Failed to load store types');
-    } finally {
-      setLoadingTypes(false);
-    }
+    setLoadingTypes(true);
+    getStoresTypesRequest({
+      setIsLoading: setLoadingTypes,
+      onSuccess: (data) => {
+        setStoreTypes(data.types || []);
+        setStoreCategories(data.categories || []);
+      },
+      onFailure: (error) => {
+        console.error('Failed to fetch store types:', error.data.message);
+        toast.error('Failed to load store types');
+      }
+    });
   };
 
   const handleChange = (e) => {
@@ -96,21 +97,22 @@ export default function CreateStorePage() {
     e.preventDefault();
     setLoading(true);
 
-    try {
-      const submitData = {
-        ...formData,
-        slug: formData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
-        working_hours: getWorkingHoursJSON()
-      };
-
-      const response = await api.post('/stores', submitData);
-      toast.success('Store created successfully! Waiting for admin approval.');
-      navigate(`/stores/${response.data.storeId}`);
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to create store');
-    } finally {
-      setLoading(false);
-    }
+    const submitData = {
+      ...formData,
+      slug: formData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
+      working_hours: getWorkingHoursJSON()
+    };
+    postNewStoreRequest({
+      body: submitData,
+      setIsLoading: setLoading,
+      onSuccess: (data) => {
+        toast.success('Store created successfully! Waiting for admin approval.');
+        navigate(`/stores/${response.data.storeId}`);
+      },
+      onFailure: (error) => {
+        toast.error(error?.data?.message || 'Failed to create store');
+      }
+    });
   };
 
   // Get filtered types based on selected category

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import api from '../../services/api';
 import {
     FaUsers, FaEye, FaStar, FaCalendarAlt,
     FaChartLine, FaClock, FaMobileAlt, FaDesktop,
@@ -9,11 +8,12 @@ import {
     FaLinkedin, FaGlobe
 } from 'react-icons/fa';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import { getMyStoresRequest, getStoreAnalyticsRequest, getStoreRequest } from '../../services/requests/stores';
 
 export default function AnalyticsPage() {
     const { storeId } = useParams();
     const { user } = useAuth();
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [analytics, setAnalytics] = useState(null);
     const [stores, setStores] = useState([]);
     const [selectedStore, setSelectedStore] = useState(null);
@@ -29,39 +29,44 @@ export default function AnalyticsPage() {
     }, [storeId, period]);
 
     const fetchUserStores = async () => {
-        try {
-            const response = await api.get('/users/me/stores');
-            setStores(response.data.stores || []);
-            if (response.data.stores?.length > 0 && !storeId) {
-                setSelectedStore(response.data.stores[0]);
-                fetchAnalytics(response.data.stores[0].id, period);
-            }
-        } catch (error) {
-            console.error('Failed to fetch stores:', error);
-        } finally {
-            setLoading(false);
-        }
+        getMyStoresRequest({
+            setIsLoading: setLoading,
+            setData: (data) => setStores(data.stores || []),
+            onSuccess: (data) => {
+                if (data.stores?.length > 0 && !storeId) {
+                    setSelectedStore(data.stores[0]);
+                    fetchAnalytics(data.stores[0].id, period);
+                }
+            },
+            onFailure: (error) => console.error('Failed to fetch stores:', error),
+        });
     };
 
     const fetchStoreDetails = async (id) => {
-        try {
-            const response = await api.get(`/stores/${id}`);
-            setSelectedStore(response.data.store);
-        } catch (error) {
-            console.error('Failed to fetch store:', error);
-        }
+        getStoreRequest({
+            id,
+            setData: (data) => {
+                setSelectedStore(data.store);
+            },
+            onFailure: (error) => {
+                console.error('Failed to fetch store:', error.data.message);
+            }
+        });
     };
 
     const fetchAnalytics = async (id, p) => {
-        try {
-            setLoading(true);
-            const response = await api.get(`/analytics/store/${id}?period=${p}`);
-            setAnalytics(response.data.analytics);
-        } catch (error) {
-            console.error('Failed to fetch analytics:', error);
-        } finally {
-            setLoading(false);
-        }
+        getStoreAnalyticsRequest({
+            id,
+            params: {
+                "period": p
+            },
+            setIsLoading: setLoading,
+            setData: (data) => {
+                setAnalytics(data.analytics);
+            }, onFailure: (error) =>
+                console.error('Failed to fetch analytics:', error)
+
+        });
     };
 
     const handleStoreSelect = (store) => {

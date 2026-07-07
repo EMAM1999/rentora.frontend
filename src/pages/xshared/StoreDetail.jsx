@@ -2,8 +2,8 @@ import React from 'react';
 
 import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { getStoreRequest } from '../../services/requests/stores';
 
 
 export function StoreDetail() {
@@ -12,13 +12,13 @@ export function StoreDetail() {
     const [products, setProducts] = useState([]);
 
     useEffect(() => {
-        const loadData = async () => {
-            const storeData = await api.getById('stores', parseInt(id));
-            const productsData = await api.getProductsByStore(parseInt(id));
-            setStore(storeData);
-            setProducts(productsData);
-        };
-        loadData();
+        getStoreRequest({
+            id: parseInt(id),
+            setData: (data) => {
+                setStore(data.store);
+                setProducts(data.products);
+            }
+        });
     }, [id]);
 
     if (!store) return <div>Loading...</div>;

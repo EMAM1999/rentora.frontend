@@ -3,11 +3,11 @@ import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 're
 import L from 'leaflet';
 import { Link } from 'react-router-dom';
 import { FaLocationArrow, FaPlus, FaSearch, FaTimes, FaStore, FaFilter, FaRuler } from 'react-icons/fa';
-import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import 'leaflet/dist/leaflet.css';
 import StoreTypeSelect from '../search/StoreTypeSelect';
+import { getApprovedStoresRequest, getStoresTypesRequest } from '../../services/requests/stores';
 
 // Fix for default marker icons in Leaflet with React
 delete L.Icon.Default.prototype._getIconUrl;
@@ -97,7 +97,7 @@ const LocationControl = ({ setCenter, setUserLocation, userLocation }) => {
 export function MapView({ onStoreSelect, selectedStoreId }) {
   const { user } = useAuth();
   const [stores, setStores] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [center, setCenter] = useState([40.7128, -74.0060]);
   const [zoom, setZoom] = useState(13);
   const [userLocation, setUserLocation] = useState(null);
@@ -123,43 +123,45 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
   }, [userLocation, filterRadius, filterType]);
 
   const fetchStores = async () => {
-    try {
-      setLoading(true);
-      let url = '/stores';
-      const params = new URLSearchParams();
 
-      if (filterType) {
-        params.append('type', filterType);
-      }
-
-      if (userLocation) {
-        params.append('lat', userLocation[0]);
-        params.append('lng', userLocation[1]);
-        params.append('radius', filterRadius);
-      }
-
-      const queryString = params.toString();
-      if (queryString) {
-        url += `?${queryString}`;
-      }
-
-      const response = await api.get(url);
-      setStores(response.data.stores || []);
-    } catch (error) {
-      console.error('Failed to fetch stores:', error);
-      toast.error('Failed to load stores');
-    } finally {
-      setLoading(false);
+    const params = new URLSearchParams();
+    if (filterType) {
+      params.append('type', filterType);
     }
+
+    if (userLocation) {
+      params.append('lat', userLocation[0]);
+      params.append('lng', userLocation[1]);
+      params.append('radius', filterRadius);
+    }
+
+    // const queryString = params.toString();
+    // if (queryString) {
+    //   url += `?${queryString}`;
+    // }
+
+    getApprovedStoresRequest({
+      params,
+      setIsLoading: setLoading,
+      onSuccess: (data) => {
+        setStores(data.stores || []);
+      },
+      onFailure: (error) => {
+        console.error('Failed to fetch stores:', error);
+        toast.error('Failed to load stores');
+      }
+    });
   };
 
   const fetchStoreTypes = async () => {
-    try {
-      const response = await api.get('/stores/types');
-      setStoreTypes(response.data.types || []);
-    } catch (error) {
-      console.error('Failed to fetch store types:', error);
-    }
+    getStoresTypesRequest({
+      onSuccess: (data) => {
+        setStoreTypes(data.types || []);
+      },
+      onFailure: (error) => {
+        console.error('Failed to fetch store types:', error.data.message);
+      }
+    });
   };
 
   const handleMapClick = (latlng) => {
@@ -180,6 +182,7 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
         longitude: newStoreLocation[1],
       };
 
+      postStore
       const response = await api.post('/stores', formData);
       toast.success('Store created successfully!');
       setShowStoreForm(false);
@@ -234,13 +237,13 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
               Store Type
             </label>
             <StoreTypeSelect
-            onChange={(e) => {
+              onChange={(e) => {
                 setFilterType(e.target.value);
                 if (userLocation) {
                   fetchStores();
                 }
               }}
-              value={ filterType}
+              value={filterType}
               className='filter-select'
               key="store_type"
               placeholder='All Types'

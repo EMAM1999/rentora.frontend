@@ -27,7 +27,6 @@ export default function Announcements({
     try {
 
       getAnnouncementsRequest({
-        endPoint: '/admin/announcements',
         params: {
           "featured": featured
         },

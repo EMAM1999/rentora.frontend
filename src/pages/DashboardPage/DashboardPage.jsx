@@ -4,14 +4,14 @@ import {
   FaStore, FaPlus, FaComments, FaChartLine,
   FaEye, FaStar, FaBuilding
 } from 'react-icons/fa';
-import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import { getMyStoresRequest } from '../../services/requests/stores';
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const [stores, setStores] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [stats, setStats] = useState({
     totalStores: 0,
     totalViews: 0,
@@ -24,26 +24,27 @@ export default function DashboardPage() {
   }, []);
 
   const fetchUserStores = async () => {
-    try {
-      const response = await api.get('/users/me/stores');
-      const userStores = response.data.stores || [];
-      setStores(userStores);
+    getMyStoresRequest({
+      setIsLoading: setLoading,
+      onSuccess: (data) => {
+        const userStores = data.stores || [];
+        setStores(userStores);
 
-      const totalViews = userStores.reduce((sum, store) => sum + (store.view_count || 0), 0);
-      const totalReviews = userStores.reduce((sum, store) => sum + (store.rating_count || 0), 0);
-      const avgRating = userStores.reduce((sum, store) => sum + (store.rating_avg || 0), 0) / (userStores.length || 1);
+        const totalViews = userStores.reduce((sum, store) => sum + (store.view_count || 0), 0);
+        const totalReviews = userStores.reduce((sum, store) => sum + (store.rating_count || 0), 0);
+        const avgRating = userStores.reduce((sum, store) => sum + (store.rating_avg || 0), 0) / (userStores.length || 1);
 
-      setStats({
-        totalStores: userStores.length,
-        totalViews,
-        totalReviews,
-        avgRating: avgRating.toFixed(1)
-      });
-    } catch (error) {
-      console.error('Failed to fetch stores:', error);
-    } finally {
-      setLoading(false);
-    }
+        setStats({
+          totalStores: userStores.length,
+          totalViews,
+          totalReviews,
+          avgRating: avgRating.toFixed(1)
+        });
+      },
+      onFailure: () => {
+        console.error('Failed to fetch stores:', error);
+      }
+    })
   };
 
   if (loading) return <LoadingSpinner />;

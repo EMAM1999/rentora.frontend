@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import api from '../../services/api';
-import { 
-  FaStore, FaCheck, FaTimes, FaEye, FaTrash, 
+import {
+  FaStore, FaCheck, FaTimes, FaEye, FaTrash,
   FaPlus, FaEdit, FaBullhorn, FaImage, FaLink,
   FaCalendar, FaUsers, FaChartLine, FaClock
 } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import { getAllStoresRequest, getPendingStoresRequest, postNewAnnouncementRequest, putAnnouncementRequest, putStoreApproveRequest } from '../../services/requests/Admin';
+import { getAnnouncementsRequest } from '../../services/requests/Announcements';
+import { deleteStoreRequest, getStoresTypesRequest } from '../../services/requests/stores';
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -25,61 +27,85 @@ export default function AdminDashboard() {
   }, []);
 
   const fetchAdminData = async () => {
-    try {
-      const [pendingRes, allRes, announcementsRes, typesRes] = await Promise.all([
-        api.get('/admin/stores/pending'),
-        api.get('/admin/stores/all'),
-        api.get('/admin/announcements'),
-        api.get('/admin/store-types')
-      ]);
-
-      setPendingStores(pendingRes.data.stores || []);
-      setAllStores(allRes.data.stores || []);
-      setAnnouncements(announcementsRes.data.announcements || []);
-      setStoreTypes(typesRes.data.types || []);
-    } catch (error) {
-      console.error('Failed to fetch admin data:', error);
-      toast.error('Failed to load admin data');
-    } finally {
-      setLoading(false);
-    }
+    getPendingStoresRequest({
+      setIsLoading: setLoading,
+      setData: (data) => setPendingStores(data.stores || []),
+      onFailure: (error) => toast.error('Failed to load Pending Stores data')
+    });
+    getAllStoresRequest({
+      setIsLoading: setLoading,
+      setData: (data) => setAllStores(data.stores || [])
+    });
+    getAnnouncementsRequest({
+      setIsLoading: setLoading,
+      setData: (data) => setAnnouncements(data.announcements || []),
+      onFailure: (error) => toast.error('Failed to load Announcements data')
+    });
+    getStoresTypesRequest({
+      setIsLoading: setLoading,
+      setData: (data) => setStoreTypes(data.types || []),
+    });
   };
 
   const handleApproveStore = async (storeId, approved) => {
-    try {
-      await api.put(`/admin/stores/${storeId}/approve`, { approved });
-      toast.success(`Store ${approved ? 'approved' : 'rejected'} successfully`);
-      fetchAdminData();
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Action failed');
-    }
+    putStoreApproveRequest({
+      id: storeId,
+      body: {
+        approved,
+        rejection_reason: ''
+      },
+      onSuccess: (_) => {
+        toast.success(`Store ${approved ? 'approved' : 'rejected'} successfully`);
+        fetchAdminData();
+      },
+      onFailure: (error) => {
+        toast.error(error?.data?.message || 'Action failed');
+      }
+    });
   };
 
   const handleDeleteStore = async (storeId) => {
     if (!confirm('Are you sure you want to delete this store?')) return;
-    try {
-      await api.delete(`/admin/stores/${storeId}`);
-      toast.success('Store deleted successfully');
-      fetchAdminData();
-    } catch (error) {
-      toast.error('Failed to delete store');
-    }
+    deleteStoreRequest({
+      id: storeId,
+      onSuccess: (data) => {
+        toast.success('Store deleted successfully');
+        fetchAdminData();
+      },
+      onFailure: (error) => {
+        toast.error('Failed to delete store');
+      },
+    });
   };
 
   const handleCreateAnnouncement = async (data) => {
-    try {
-      if (editingAnnouncement) {
-        await api.put(`/admin/announcements/${editingAnnouncement.id}`, data);
-        toast.success('Announcement updated successfully');
-      } else {
-        await api.post('/admin/announcements', data);
-        toast.success('Announcement created successfully');
-      }
-      setShowAnnouncementForm(false);
-      setEditingAnnouncement(null);
-      fetchAdminData();
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Action failed');
+    if (editingAnnouncement) {
+      putAnnouncementRequest({
+        id: editingAnnouncement.id,
+        body: data,
+        onSuccess: (data) => {
+          toast.success('Announcement updated successfully');
+          setShowAnnouncementForm(false);
+          setEditingAnnouncement(null);
+          fetchAdminData();
+        },
+        onFailure: (error) => {
+          toast.error(error.response?.data?.message || 'Action failed');
+        }
+      });
+    } else {
+      postNewAnnouncementRequest({
+        body: data,
+        onSuccess: (data) => {
+          toast.success('Announcement created successfully');
+          setShowAnnouncementForm(false);
+          setEditingAnnouncement(null);
+          fetchAdminData();
+        },
+        onFailure: (error) => {
+          toast.error(error.response?.data?.message || 'Action failed');
+        }
+      });
     }
   };
 
@@ -145,25 +171,25 @@ export default function AdminDashboard() {
 
       {/* Tabs */}
       <div className="admin-tabs">
-        <button 
+        <button
           className={`admin-tab ${activeTab === 'pending' ? 'active' : ''}`}
           onClick={() => setActiveTab('pending')}
         >
           Pending Stores {pendingStores.length > 0 && `(${pendingStores.length})`}
         </button>
-        <button 
+        <button
           className={`admin-tab ${activeTab === 'all' ? 'active' : ''}`}
           onClick={() => setActiveTab('all')}
         >
           All Stores
         </button>
-        <button 
+        <button
           className={`admin-tab ${activeTab === 'announcements' ? 'active' : ''}`}
           onClick={() => setActiveTab('announcements')}
         >
           Announcements
         </button>
-        <button 
+        <button
           className={`admin-tab ${activeTab === 'types' ? 'active' : ''}`}
           onClick={() => setActiveTab('types')}
         >
@@ -205,28 +231,28 @@ export default function AdminDashboard() {
                         <td>{new Date(store.created_at).toLocaleDateString()}</td>
                         <td>
                           <div className="admin-actions">
-                            <button 
+                            <button
                               className="admin-action-btn approve"
                               onClick={() => handleApproveStore(store.id, true)}
                               title="Approve"
                             >
                               <FaCheck />
                             </button>
-                            <button 
+                            <button
                               className="admin-action-btn reject"
                               onClick={() => handleApproveStore(store.id, false)}
                               title="Reject"
                             >
                               <FaTimes />
                             </button>
-                            <button 
+                            <button
                               className="admin-action-btn delete"
                               onClick={() => handleDeleteStore(store.id)}
                               title="Delete"
                             >
                               <FaTrash />
                             </button>
-                            <button 
+                            <button
                               className="admin-action-btn view"
                               onClick={() => window.open(`/stores/${store.id}`, '_blank')}
                               title="View"
@@ -279,14 +305,14 @@ export default function AdminDashboard() {
                       <td>{store.view_count || 0}</td>
                       <td>
                         <div className="admin-actions">
-                          <button 
+                          <button
                             className="admin-action-btn delete"
                             onClick={() => handleDeleteStore(store.id)}
                             title="Delete"
                           >
                             <FaTrash />
                           </button>
-                          <button 
+                          <button
                             className="admin-action-btn view"
                             onClick={() => window.open(`/stores/${store.id}`, '_blank')}
                             title="View"
@@ -308,7 +334,7 @@ export default function AdminDashboard() {
           <div className="admin-section">
             <div className="admin-section-header">
               <h2>Announcements</h2>
-              <button 
+              <button
                 className="admin-add-btn"
                 onClick={() => {
                   setEditingAnnouncement(null);
@@ -323,8 +349,8 @@ export default function AdminDashboard() {
               {announcements.map((announcement) => (
                 <div key={announcement.id} className="admin-announcement-card">
                   {announcement.image_url && (
-                    <img 
-                      src={announcement.image_url} 
+                    <img
+                      src={announcement.image_url}
                       alt={announcement.title}
                       className="admin-announcement-image"
                     />
@@ -349,7 +375,7 @@ export default function AdminDashboard() {
                       </span>
                     </div>
                     <div className="admin-announcement-actions">
-                      <button 
+                      <button
                         className="admin-action-btn edit"
                         onClick={() => {
                           setEditingAnnouncement(announcement);
@@ -358,7 +384,7 @@ export default function AdminDashboard() {
                       >
                         <FaEdit />
                       </button>
-                      <button 
+                      <button
                         className="admin-action-btn delete"
                         onClick={() => handleDeleteAnnouncement(announcement.id)}
                       >
@@ -406,14 +432,14 @@ export default function AdminDashboard() {
           <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
             <div className="admin-modal-header">
               <h2>{editingAnnouncement ? 'Edit' : 'Create'} Announcement</h2>
-              <button 
+              <button
                 className="admin-modal-close"
                 onClick={() => setShowAnnouncementForm(false)}
               >
                 <FaTimes />
               </button>
             </div>
-            <AnnouncementForm 
+            <AnnouncementForm
               initialData={editingAnnouncement}
               onSubmit={handleCreateAnnouncement}
               onCancel={() => setShowAnnouncementForm(false)}

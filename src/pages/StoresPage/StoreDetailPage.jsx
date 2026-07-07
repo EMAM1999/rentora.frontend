@@ -5,13 +5,13 @@ import {
   FaClock, FaArrowLeft, FaComments, FaChartLine,
   FaEdit, FaTrash, FaPlus
 } from 'react-icons/fa';
-// import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import toast from 'react-hot-toast';
 import Announcements from '../../components/common/Announcements';
-import { deleteStoreRequest, getApprovedStoresRequest, getStoreAvailableServicesRequest, getStoreRequest, postReviewRequest, postServiceRequest } from '../../services/requests/stores';
+import { deleteStoreRequest, getApprovedStoresRequest, getStoreAvailableServicesRequest, getStoreRequest, postReviewRequest} from '../../services/requests/stores';
 import { WeekTimeCards } from '../../components/common/WeekTimeCards';
+import { postServiceRequest } from '../../services/requests/Services';
 
 export default function StoreDetailPage() {
   const { id } = useParams();
@@ -65,7 +65,7 @@ export default function StoreDetailPage() {
   const handlePurchaseService = async (serviceId) => {
     postServiceRequest({
       id,
-      params: { service_id: serviceId },
+      body: { service_id: serviceId },
       onSuccess: (_) => {
         fetchStoreServices();
       }
@@ -91,7 +91,7 @@ export default function StoreDetailPage() {
     setSubmitting(true);
     postReviewRequest({
       id,
-      params: reviewData,
+      body: reviewData,
       setIsLoading: setSubmitting,
       onSuccess: (_) => {
         setShowReviewForm(false);

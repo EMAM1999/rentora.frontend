@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import api from '../../services/api';
 import { FaCheck, FaDollarSign, FaClock, FaRocket } from 'react-icons/fa';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import toast from 'react-hot-toast';
+import { getAllServicesRequest, postServiceRequest } from '../../services/requests/Services';
+import { getMyStoresRequest } from '../../services/requests/stores';
 
 export default function ServicesPage() {
   const { user, isAuthenticated } = useAuth();
@@ -21,26 +22,29 @@ export default function ServicesPage() {
   }, [isAuthenticated]);
 
   const fetchServices = async () => {
-    try {
-      const response = await api.get('/services');
-      setServices(response.data.services || []);
-    } catch (error) {
-      console.error('Failed to fetch services:', error);
-    } finally {
-      setLoading(false);
-    }
+    getAllServicesRequest({
+      setIsLoading: setLoading,
+      onSuccess: (data) => {
+        setServices(data.services || []);
+      },
+      onFailure: (error) => {
+        console.error('Failed to fetch services:', error.data.message);
+      }
+    })
   };
 
   const fetchUserStores = async () => {
-    try {
-      const response = await api.get('/users/me/stores');
-      setUserStores(response.data.stores || []);
-      if (response.data.stores?.length > 0) {
-        setSelectedStore(response.data.stores[0]);
-      }
-    } catch (error) {
-      console.error('Failed to fetch stores:', error);
-    }
+    getMyStoresRequest({
+      onSuccess: (data) => {
+        setUserStores(data.stores || []);
+        if (data.stores?.length > 0) {
+          setSelectedStore(data.stores[0]);
+        }
+      },
+      onFailure: (error) => {
+        console.error('Failed to fetch stores:', error.data.message);
+      },
+    })
   };
 
   const handlePurchase = async (serviceId) => {
@@ -48,19 +52,18 @@ export default function ServicesPage() {
       toast.error('Please select a store first');
       return;
     }
-
-    setPurchasing(true);
-    try {
-      await api.post(`/stores/${selectedStore.id}/services`, {
+    postServiceRequest({
+      id: selectedStore.id,
+      setIsLoading: setPurchasing,
+      body: {
         service_id: serviceId,
         auto_renew: true
-      });
-      toast.success(`Service purchased successfully for ${selectedStore.name}!`);
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to purchase service');
-    } finally {
-      setPurchasing(false);
-    }
+      },
+      onSuccess: (data) =>
+        toast.success(`Service purchased successfully for ${selectedStore.name}!`),
+      onFailure: (error) =>
+        toast.error(error?.data?.message || 'Failed to purchase service')
+    })
   };
 
   if (loading) return <LoadingSpinner />;
@@ -130,9 +133,9 @@ export default function ServicesPage() {
             <div className="service-features">
               {service.features && service.features.map((feature, index) => (
                 <div key={index} className="service-feature">
-                   <FaCheck className="service-feature-icon" />
-                   <span>{feature}</span>
-                 </div>
+                  <FaCheck className="service-feature-icon" />
+                  <span>{feature}</span>
+                </div>
               ))}
             </div>
 
