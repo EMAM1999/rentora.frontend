@@ -4,8 +4,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--spacing-4);
-    transition: background 0.5s ease;
+    padding: var(--spacing-1);
+    transition: background 0.75s ease;
 }
 
 /* Login background - Blue gradient */
@@ -86,19 +86,18 @@
 /* Individual Card Slides */
 .auth-card-slide {
     position: absolute;
-    top: 0;
     left: 0;
     width: 100%;
-    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.75s ease;
     opacity: 0;
-    transform: translateX(40px) scale(0.95);
+    transform: translateY(500px) scale(0.95);
     pointer-events: none;
     visibility: hidden;
 }
 
 .auth-card-active {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translateY(0) scale(1);
     pointer-events: all;
     visibility: visible;
     position: relative;
@@ -106,7 +105,7 @@
 
 .auth-card-inactive {
     opacity: 0;
-    transform: translateX(-40px) scale(0.95);
+    transform: translateY(-500px) scale(0.95);
     pointer-events: none;
     visibility: hidden;
     position: absolute;
@@ -190,31 +189,41 @@
 @keyframes slideInLeft {
     from {
         opacity: 0;
-        transform: translateX(-30px) scale(0.95);
+        transform: translateY(-500px) scale(0.5);
     }
+
+    /* 30% {
+        opacity: 0.5;
+        transform: translateY(-130px) scale(0.5);
+    } */
 
     to {
         opacity: 1;
-        transform: translateX(0) scale(1);
+        transform: translateY(0) scale(1);
     }
 }
 
 @keyframes slideOutRight {
     from {
         opacity: 1;
-        transform: translateX(0) scale(1);
+        transform: translateY(0) scale(1);
     }
+
+    /* 60% {
+        opacity: 0.5;
+        transform: translateY(130px) scale(0.5);
+    } */
 
     to {
         opacity: 0;
-        transform: translateX(30px) scale(0.95);
+        transform: translateY(500px) scale(0.5);
     }
 }
 
 .auth-card-active {
-    animation: slideInLeft 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation: slideInLeft 0.75s ease forwards;
 }
 
 .auth-card-inactive {
-    animation: slideOutRight 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation: slideOutRight 0.75s ease forwards;
 }
