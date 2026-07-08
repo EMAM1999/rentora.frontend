@@ -1,0 +1,51 @@
+{
+    "welcome": {
+        "ar": "Welcome to our app",
+        "en": "Welcome to our app",
+        "es": "Bienvenido a nuestra aplicación",
+        "fr": "Bienvenue sur notre application",
+        "de": "Willkommen in unserer App"
+    },
+    "greeting": {
+        "en": "Hello {{name}}!",
+        "es": "¡Hola {{name}}!",
+        "fr": "Bonjour {{name}} !",
+        "de": "Hallo {{name}}!"
+    },
+    "home": {
+        "en": "Home",
+        "es": "Inicio",
+        "fr": "Accueil",
+        "de": "Startseite"
+    },
+    "about": {
+        "en": "About",
+        "es": "Acerca de",
+        "fr": "À propos",
+        "de": "Über uns"
+    },
+    "contact": {
+        "en": "Contact",
+        "es": "Contacto",
+        "fr": "Contact",
+        "de": "Kontakt"
+    },
+    "submit": {
+        "en": "Submit",
+        "es": "Enviar",
+        "fr": "Soumettre",
+        "de": "Absenden"
+    },
+    "cancel": {
+        "en": "Cancel",
+        "es": "Cancelar",
+        "fr": "Annuler",
+        "de": "Abbrechen"
+    },
+    "error_message": {
+        "en": "An error occurred: {{error}}",
+        "es": "Ocurrió un error: {{error}}",
+        "fr": "Une erreur s'est produite: {{error}}",
+        "de": "Ein Fehler ist aufgetreten: {{error}}"
+    }
+}

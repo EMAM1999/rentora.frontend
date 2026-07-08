@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, useMatch } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { FaMap, FaServer, FaServicestack } from 'react-icons/fa';
 import {
@@ -38,7 +38,6 @@ export function Navbar() {
     setOpenDropdown(openDropdown === dropdown ? null : dropdown);
   };
 
-  // Close dropdown when clicking outside
   React.useEffect(() => {
     const handleClickOutside = (e) => {
       if (!e.target.closest('.dropdown-container')) {
@@ -50,153 +49,217 @@ export function Navbar() {
   }, []);
 
   return (
-    <nav className="navbar">
-      <div className="container navbar-container">
-        {/* Logo */}
-        <Link to="/" className="navbar-logo" onClick={() => setIsMenuOpen(false)}>
-          <img width={50} src={logo} alt="Logo" />
-          <span>Rentora</span>
-        </Link>
-
-        {/* Desktop Navigation */}
-        <div className="navbar-desktop">
-          <Link to="/map" className={`navbar-link ${isActive('/map') ? 'navbar-link-active' : ''}`}>
-            <FaMap /> Browse Map
+    <>
+      <nav className="navbar">
+        <div className="container navbar-container">
+          {/* Logo */}
+          <Link to="/" className="navbar-logo" onClick={() => setIsMenuOpen(false)}>
+            <img width={50} src={logo} alt="Logo" />
+            <span>Rentora</span>
           </Link>
-          <Link to="/stores" className={`navbar-link ${isActive('/stores') ? 'navbar-link-active' : ''}`}>
-            <FaStore /> Browse Stores
-          </Link>
-        </div>
 
-        <div className="navbar-desktop">
-          {/* Services Dropdown Group */}
-          {isAuthenticated && (
-            <div className="dropdown-container">
-              <button
-                className={`navbar-link navbar-dropdown-btn ${openDropdown === 'services' ? 'navbar-link-active' : ''}`}
-                onClick={() => toggleDropdown('services')}
-              >
-                <FaServicestack /> Services <FaChevronDown className="dropdown-icon" />
-              </button>
-              {openDropdown === 'services' && (
-                <div className="navbar-dropdown-menu">
-                  <Link to="/chat" className={`navbar-dropdown-item ${isActive('/chat') ? 'active' : ''}`} onClick={() => setOpenDropdown(null)}>
-                    <FaComments /> Chat
-                  </Link>
-                  <Link to="/analytics" className={`navbar-dropdown-item ${isActive('/analytics') ? 'active' : ''}`} onClick={() => setOpenDropdown(null)}>
-                    <FaChartLine /> Analytics
-                  </Link>
-                  <Link to="/services" className="navbar-dropdown-item navbar-dropdown-item-highlight" onClick={() => setOpenDropdown(null)}>
-                    <FaPlus /> New Service
-                  </Link>
-                </div>
-              )}
-            </div>
-          )}
+          {/* Desktop Navigation */}
+          <div className="navbar-desktop">
+            <MapLink classNames="navbar-link" />
+            <StoresLink classNames="navbar-link" />
+          </div>
 
-          {isAuthenticated ? (
-            <div className="navbar-user-section">
-
-              {/* Profile & Logout Dropdown */}
+          <div className="navbar-desktop">
+            {/* Services Dropdown Group */}
+            {isAuthenticated && (
               <div className="dropdown-container">
                 <button
-                  className="navbar-user navbar-dropdown-btn"
-                  onClick={() => toggleDropdown('profile')}
+                  className={`navbar-link navbar-dropdown-btn ${openDropdown === 'services' ? 'navbar-link-active' : ''}`}
+                  onClick={() => toggleDropdown('services')}
                 >
-                  <div className="navbar-avatar">
-                    {user?.full_name?.charAt(0) || 'U'}
-                  </div>
-                  <span className="navbar-username">{user?.full_name}</span>
-                  <FaChevronDown className="dropdown-icon" />
+                  <FaServicestack /> Services <FaChevronDown className="dropdown-icon" />
                 </button>
-                {openDropdown === 'profile' && (
-                  <div className="navbar-dropdown-menu navbar-dropdown-menu-right">
-                    <Link to="/dashboard" className={`navbar-dropdown-item ${isActive('/dashboard') ? 'navbar-link-active' : ''}`}
-                      onClick={() => setOpenDropdown(null)}>
-                      <FaTachometerAlt /> Dashboard
-                    </Link>
-                    <Link to="/profile" className="navbar-dropdown-item" onClick={() => setOpenDropdown(null)}>
-                      <FaUser /> Profile
-                    </Link>
-                    <hr className="navbar-dropdown-divider" />
-                    <button onClick={handleLogout} className="navbar-dropdown-item navbar-dropdown-item-danger">
-                      <FaSignOutAlt /> Logout
-                    </button>
+                {openDropdown === 'services' && (
+                  <div className="navbar-dropdown-menu">
+                    <ChatLink classNames="navbar-dropdown-item" />
+                    <AnalyticsLink classNames="navbar-dropdown-item" />
+                    <ServicesLink classNames="navbar-dropdown-item" />
                   </div>
                 )}
               </div>
-            </div>
-          ) : (
-            <div className="navbar-auth-buttons">
-              <Link to="/login" className="navbar-login-btn">
-                <FaSignInAlt /> Login
-              </Link>
-              <Link to="/register" className="navbar-register-btn">
-                <FaUserPlus /> Register
-              </Link>
-            </div>
-          )}
+            )}
+
+            {isAuthenticated ? (
+              <div className="navbar-user-section">
+                <div className="dropdown-container">
+                  <button
+                    className="navbar-user navbar-dropdown-btn"
+                    onClick={() => toggleDropdown('profile')}
+                  >
+                    <div className="navbar-avatar">
+                      {user?.full_name?.charAt(0) || 'U'}
+                    </div>
+                    <span className="navbar-username">{user?.full_name}</span>
+                    <FaChevronDown className="dropdown-icon" />
+                  </button>
+                  {openDropdown === 'profile' && (
+                    <div className="navbar-dropdown-menu navbar-dropdown-menu-right">
+                      <DashboardLink classNames="navbar-dropdown-item" onClick={() => setOpenDropdown(null)} />
+                      <ProfileLink classNames="navbar-dropdown-item" onClick={() => setOpenDropdown(null)} />
+                      <Seperator />
+                      <LogoutLink onClick={handleLogout} classNames="navbar-dropdown-item navbar-dropdown-item-danger" />
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="navbar-auth-buttons">
+                <Link to="/login" className="navbar-login-btn">
+                  <FaSignInAlt /> Login
+                </Link>
+                <Link to="/register" className="navbar-register-btn">
+                  <FaUserPlus /> Register
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            className="navbar-mobile-btn"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label="Toggle menu"
+          >
+            {isMenuOpen ? <FaTimes /> : <FaBars />}
+          </button>
         </div>
+      </nav>
 
-        {/* Mobile Menu Button */}
-        <button
-          className="navbar-mobile-btn"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-        >
-          {isMenuOpen ? <FaTimes /> : <FaBars />}
-        </button>
-      </div>
+      {/* Mobile Menu - Floating Overlay */}
+      <div className={`navbar-mobile-overlay ${isMenuOpen ? 'navbar-mobile-overlay-open' : ''}`} onClick={() => setIsMenuOpen(false)} />
 
-      {/* Mobile Navigation */}
-      <div className={`navbar-mobile ${isMenuOpen ? 'navbar-mobile-open' : ''}`}>
-        <div className="container">
-          <Link to="/map" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
-            <FaMap /> Map
-          </Link>
-          <Link to="/stores" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
-            Browse Stores
-          </Link>
-
+      <div className={`navbar-mobile-menu ${isMenuOpen ? 'navbar-mobile-menu-open' : ''}`}>
+        <div className="navbar-mobile-content">
+          <MapLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+          <StoresLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+          <Seperator />
           {isAuthenticated ? (
             <>
-              <Link to="/services" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
-                <FaStore /> Services
-              </Link>
-              <Link to="/chat" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
-                <FaComments /> Chat
-              </Link>
-              <Link to="/analytics" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
-                <FaChartLine /> Analytics
-              </Link>
-              <Link to="/create-store" className="navbar-mobile-item navbar-mobile-item-highlight" onClick={() => setIsMenuOpen(false)}>
-                <FaPlus /> New Service
-              </Link>
-              <Link to="/dashboard" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
-                <FaTachometerAlt /> Dashboard
-              </Link>
-              <hr className="navbar-mobile-divider" />
-              <Link to="/profile" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
-                <FaUser /> Profile
-              </Link>
-              <button onClick={handleLogout} className="navbar-mobile-logout">
-                <FaSignOutAlt /> Logout
-              </button>
+              <ChatLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+              <AnalyticsLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+              <ServicesLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+              <DashboardLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+              <ProfileLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+              <Seperator />
+              <LogoutLink classNames="navbar-mobile-logout" onClick={handleLogout} />
             </>
           ) : (
             <>
-              <Link to="/services" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
-                Services
-              </Link>
-              <Link to="/login" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
-                <FaSignInAlt /> Login
-              </Link>
-              <Link to="/register" className="navbar-mobile-item" onClick={() => setIsMenuOpen(false)}>
-                <FaUserPlus /> Register
-              </Link>
+              <LoginLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+              <RegisterLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
             </>
           )}
         </div>
       </div>
-    </nav>
+    </>
   );
 }
+
+
+const isActive = (path) => {
+  const match = useMatch(path);
+  return !!match;
+};
+
+
+const Seperator = () => <hr className="navbar-dropdown-divider" />
+
+const MapLink = ({ classNames, onClick }) => {
+  return <>
+    <Link to="/map"
+      className={`${classNames} ${isActive('/map') ? 'navbar-link-active' : ''}`}
+      onClick={onClick}>
+      <FaMap /> Browse Map
+    </Link>
+  </>
+}
+const StoresLink = ({ classNames, onClick }) => {
+  return <>
+    <Link to="/stores"
+      className={`${classNames} ${isActive('/stores') ? 'navbar-link-active' : ''}`}
+      onClick={onClick}>
+      <FaStore /> Browse Stores
+    </Link>
+  </>
+}
+
+const ServicesLink = ({ classNames, onClick }) => {
+  return <>
+    <Link to="/services"
+      className={`${classNames} ${isActive('/services') ? 'navbar-link-active' : ''}`}
+      onClick={onClick}>
+      <FaPlus /> New Service
+    </Link>
+  </>
+}
+
+
+
+const ChatLink = ({ classNames, onClick }) => {
+  return <>
+    <Link to="/chat"
+      className={`${classNames} ${isActive('/chat') ? 'navbar-link-active' : ''}`}
+      onClick={onClick}>
+      <FaComments /> Chat
+    </Link>
+  </>
+}
+
+const AnalyticsLink = ({ classNames, onClick }) => {
+  return <>
+    <Link to="/analytics"
+      className={`${classNames} ${isActive('/analytics') ? 'navbar-link-active' : ''}`}
+      onClick={onClick}>
+      <FaChartLine /> Analytics
+    </Link>
+  </>
+}
+const DashboardLink = ({ classNames, onClick }) => {
+  return <>
+    <Link to="/dashboard"
+      className={`${classNames} ${isActive('/dashboard') ? 'navbar-link-active' : ''}`}
+      onClick={onClick}>
+      <FaTachometerAlt /> Dashboard
+    </Link>
+  </>
+}
+
+const ProfileLink = ({ classNames, onClick }) => {
+  return <>
+    <Link to="/profile"
+      className={`${classNames} ${isActive('/profile') ? 'navbar-link-active' : ''}`}
+      onClick={onClick}>
+      <FaUser /> Profile
+    </Link>
+  </>
+}
+const LogoutLink = ({ classNames, onClick }) => {
+  return <>
+    <button
+      className={`${classNames}`}
+      onClick={onClick}>
+      <FaSignOutAlt /> Logout
+    </button>
+  </>
+}
+
+
+const LoginLink = ({ classNames, onClick }) =>
+  <Link to="/login"
+    className={`${classNames} ${isActive('/login') ? 'navbar-link-active' : ''}`}
+    onClick={onClick}>
+    <FaSignInAlt /> Login
+  </Link>
+
+const RegisterLink = ({ classNames, onClick }) =>
+  <Link to="/register"
+    className={`${classNames} ${isActive('/register') ? 'navbar-link-active' : ''}`}
+    onClick={onClick}>
+    <FaUserPlus /> Register
+  </Link>
+

@@ -1,0 +1,78 @@
+{
+    "footer.description": {
+        "en": "Connecting businesses with customers through innovative store rental solutions. Discover, connect, and grow your business with Rentora.",
+        "ar": "ربط الشركات بالعملاء من خلال حلول تأجير المتاجر المبتكرة. اكتشف وتواصل وانمي عملك مع رنتورا."
+    },
+    "footer.quickLinks": {
+        "en": "Quick Links",
+        "ar": "روابط سريعة"
+    },
+    "footer.home": {
+        "en": "Home",
+        "ar": "الرئيسية"
+    },
+    "footer.browseStores": {
+        "en": "Browse Stores",
+        "ar": "تصفح المتاجر"
+    },
+    "footer.map": {
+        "en": "Map",
+        "ar": "الخريطة"
+    },
+    "footer.account": {
+        "en": "Account",
+        "ar": "الحساب"
+    },
+    "footer.dashboard": {
+        "en": "Dashboard",
+        "ar": "لوحة التحكم"
+    },
+    "footer.profile": {
+        "en": "Profile Settings",
+        "ar": "إعدادات الملف الشخصي"
+    },
+    "footer.createStore": {
+        "en": "Create Store",
+        "ar": "إنشاء متجر"
+    },
+    "footer.login": {
+        "en": "Login",
+        "ar": "تسجيل الدخول"
+    },
+    "footer.register": {
+        "en": "Register",
+        "ar": "إنشاء حساب"
+    },
+    "footer.contactUs": {
+        "en": "Contact Us",
+        "ar": "اتصل بنا"
+    },
+    "footer.address": {
+        "en": "123 Business St, City, Country",
+        "ar": "شارع الأعمال ١٢٣، المدينة، الدولة"
+    },
+    "footer.supportHours": {
+        "en": "Support Hours:",
+        "ar": "ساعات الدعم:"
+    },
+    "footer.hours": {
+        "en": "Sat - Thu: 9:00 AM - 6:00 PM",
+        "ar": "السبت - الخميس: ٩ ص - ٦ م"
+    },
+    "footer.allRightsReserved": {
+        "en": "All rights reserved.",
+        "ar": "جميع الحقوق محفوظة."
+    },
+    "footer.privacyPolicy": {
+        "en": "Privacy Policy",
+        "ar": "سياسة الخصوصية"
+    },
+    "footer.termsOfService": {
+        "en": "Terms of Service",
+        "ar": "شروط الخدمة"
+    },
+    "footer.cookiePolicy": {
+        "en": "Cookie Policy",
+        "ar": "سياسة ملفات التعريف"
+    }
+}

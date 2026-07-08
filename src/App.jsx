@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { AppRoutes } from './routes';
 import { AuthProvider } from './contexts/AuthContext';
 import { Toaster } from 'react-hot-toast';
+import { useLanguage } from './hooks/useLanguage';
 
 const App = () => {
   return (
@@ -16,6 +17,13 @@ const App = () => {
             style: {
               background: '#363636',
               color: '#fff',
+            },
+            loading: {
+              duration: 5000,
+              iconTheme: {
+                primary: '#c3c543',
+                secondary: '#fff',
+              },
             },
             success: {
               duration: 3000,

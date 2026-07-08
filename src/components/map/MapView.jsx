@@ -81,7 +81,7 @@ const LocationControl = ({ setCenter, setUserLocation, userLocation }) => {
   };
 
   return (
-    <div className="leaflet-control leaflet-bar custom-location-control">
+    <div className="custom-location-control">
       <button
         onClick={handleLocate}
         className="locate-btn"

@@ -137,20 +137,7 @@
 }
 
 /* Navbar */
-.navbar {
-  background: white;
-  box-shadow: var(--shadow-sm);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-}
 
-.navbar-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 64px;
-}
 
 /* .navbar-logo {
   display: flex;
@@ -239,11 +226,11 @@
   .mobile-menu-btn {
     display: block;
   }
-  
+
   .navbar-links {
     display: none;
   }
-  
+
   .mobile-menu.open {
     display: block;
   }

@@ -7,6 +7,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import Layout from './components/layout/Layout';
 import { Footer } from './components/common/Footer';
 import AuthPage from './pages/auth/AuthPage';
+import { useLanguage } from './hooks/useLanguage';
 
 // Lazy load pages
 const HomePage = lazy(() => import('./pages/HomePage/HomePage'));
@@ -65,13 +66,15 @@ export function AppRoutes() {
 
 // Helper component for layout structure
 function LayoutWithNavbar() {
+  const { currentLanguage } = useLanguage();
+
   return (
-    <>
+    <div key={currentLanguage}>
       <Navbar />
       <Layout>
         <Outlet />
       </Layout>
       <Footer />
-    </>
+    </div>
   );
 }

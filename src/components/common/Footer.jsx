@@ -20,18 +20,34 @@ import {
     FaSignInAlt,
     FaPlus,
     FaTachometerAlt,
-    FaWhatsapp
+    FaWhatsapp,
+    FaGlobe,
+    FaChevronDown,
+    FaCheck
 } from 'react-icons/fa';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../hooks/useLanguage'; // Import your language hook
 import logo from '../../assets/images/logo2.png';
+import { useEffect } from 'react';
 
 export function Footer() {
     const { isAuthenticated } = useAuth();
+    const { t, changeLanguage, currentLanguage } = useLanguage("footer");
     const [showScrollTop, setShowScrollTop] = React.useState(false);
+    const [isLanguageOpen, setIsLanguageOpen] = React.useState(false);
     const currentYear = new Date().getFullYear();
 
+    // Language options
+    const languages = [
+        { code: 'en', label: 'English', flag: '🇺🇸' },
+        { code: 'ar', label: 'العربية', flag: '🇪🇬' },
+        { code: 'fr', label: 'Français', flag: '🇫🇷' },
+        { code: 'es', label: 'Español', flag: '🇪🇸' },
+        { code: 'de', label: 'Deutsch', flag: '🇩🇪' }
+    ];
+
     // Show/hide scroll to top button
-    React.useEffect(() => {
+    useEffect(() => {
         const handleScroll = () => {
             setShowScrollTop(window.scrollY > 300);
         };
@@ -39,8 +55,29 @@ export function Footer() {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
+    // Close language dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (!e.target.closest('.language-selector')) {
+                setIsLanguageOpen(false);
+            }
+        };
+        document.addEventListener('click', handleClickOutside);
+        return () => document.removeEventListener('click', handleClickOutside);
+    }, []);
+
     const scrollToTop = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const setLanguage = (langCode) => {
+        changeLanguage(langCode);
+        setIsLanguageOpen(false);
+    };
+
+    const getCurrentLanguageLabel = () => {
+        const lang = languages.find(lang => lang.code === currentLanguage);
+        return lang ? `${lang.flag}` : '🌐';
     };
 
     return (
@@ -55,9 +92,8 @@ export function Footer() {
                             <span>Rentora</span>
                         </Link>
                         <p className="footer-description">
-                            Connecting businesses with customers through innovative
-                            store rental solutions. Discover, connect, and grow your
-                            business with Rentora.
+                            {t('footer.description') ||
+                                'Connecting businesses with customers through innovative store rental solutions. Discover, connect, and grow your business with Rentora.'}
                         </p>
                         <div className="footer-social">
                             <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
@@ -80,28 +116,28 @@ export function Footer() {
 
                     {/* Column 2: Quick Links */}
                     <div className="footer-col">
-                        <h3 className="footer-title">Quick Links</h3>
+                        <h3 className="footer-title">{t('footer.quickLinks') || 'Quick Links'}</h3>
                         <ul className="footer-links">
-                            <li><Link to="/"><FaHome /> Home</Link></li>
-                            <li><Link to="/stores"><FaStore /> Browse Stores</Link></li>
-                            <li><Link to="/map"><FaMap />Map</Link></li>
+                            <li><Link to="/"><FaHome /> {t('footer.home') || 'Home'}</Link></li>
+                            <li><Link to="/stores"><FaStore /> {t('footer.browseStores') || 'Browse Stores'}</Link></li>
+                            <li><Link to="/map"><FaMap />{t('footer.map') || 'Map'}</Link></li>
                         </ul>
                     </div>
 
-                    {/* Column 3: User Links (only for authenticated users) */}
+                    {/* Column 3: User Links */}
                     <div className="footer-col">
-                        <h3 className="footer-title">Account</h3>
+                        <h3 className="footer-title">{t('footer.account') || 'Account'}</h3>
                         <ul className="footer-links">
                             {isAuthenticated ? (
                                 <>
-                                    <li><Link to="/dashboard"><FaTachometerAlt /> Dashboard</Link></li>
-                                    <li><Link to="/profile"> <FaUser /> Profile Settings</Link></li>
-                                    <li><Link to="/create-store"> <FaPlus /> Create Store</Link></li>
+                                    <li><Link to="/dashboard"><FaTachometerAlt /> {t('footer.dashboard') || 'Dashboard'}</Link></li>
+                                    <li><Link to="/profile"> <FaUser /> {t('footer.profile') || 'Profile Settings'}</Link></li>
+                                    <li><Link to="/create-store"> <FaPlus /> {t('footer.createStore') || 'Create Store'}</Link></li>
                                 </>
                             ) : (
                                 <>
-                                    <li><Link to="/login"><FaSignInAlt /> Login</Link></li>
-                                    <li><Link to="/register"><FaUserPlus /> Register</Link></li>
+                                    <li><Link to="/login"><FaSignInAlt /> {t('footer.login') || 'Login'}</Link></li>
+                                    <li><Link to="/register"><FaUserPlus /> {t('footer.register') || 'Register'}</Link></li>
                                 </>
                             )}
                         </ul>
@@ -109,11 +145,11 @@ export function Footer() {
 
                     {/* Column 4: Contact */}
                     <div className="footer-col">
-                        <h3 className="footer-title">Contact Us</h3>
+                        <h3 className="footer-title">{t('footer.contactUs') || 'Contact Us'}</h3>
                         <ul className="footer-contact">
                             <li>
                                 <FaMapMarkerAlt />
-                                <span>123 Business St, City, Country</span>
+                                <span>{t('footer.address') || '123 Business St, City, Country'}</span>
                             </li>
                             <li>
                                 <FaEnvelope />
@@ -121,12 +157,12 @@ export function Footer() {
                             </li>
                             <li>
                                 <FaWhatsapp />
-                                <a href="tel:+1234567890">+201552551432</a>
+                                <a href="tel:+201552551432">+201552551432</a>
                             </li>
                         </ul>
                         <div className="footer-hours">
-                            <p>Support Hours:</p>
-                            <span>Sat - Thu: 9:00 AM - 6:00 PM</span>
+                            <p>{t('footer.supportHours') || 'Support Hours:'}</p>
+                            <span>{t('footer.hours') || 'Sat - Thu: 9:00 AM - 6:00 PM'}</span>
                         </div>
                     </div>
                 </div>
@@ -134,16 +170,47 @@ export function Footer() {
                 {/* Bottom Bar */}
                 <div className="footer-bottom">
                     <p className="footer-copyright">
-                        &copy; {currentYear} Rentora. All rights reserved.
+                        &copy; {currentYear} Rentora. {t('footer.allRightsReserved') || 'All rights reserved.'}
                     </p>
                     <div className="footer-legal">
-                        <Link to="/privacy">Privacy Policy</Link>
+                        <Link to="/privacy">{t('footer.privacyPolicy') || 'Privacy Policy'}</Link>
                         <span className="footer-divider">|</span>
-                        <Link to="/terms">Terms of Service</Link>
+                        <Link to="/terms">{t('footer.termsOfService') || 'Terms of Service'}</Link>
                         <span className="footer-divider">|</span>
-                        <Link to="/cookies">Cookie Policy</Link>
+                        <Link to="/cookies">{t('footer.cookiePolicy') || 'Cookie Policy'}</Link>
                     </div>
                 </div>
+            </div>
+
+            {/* Floating Language Selector */}
+            <div className="language-selector">
+                <button
+                    className="language-selector-btn"
+                    onClick={() => setIsLanguageOpen(!isLanguageOpen)}
+                    aria-label="Select language"
+                >
+                    {/* <FaGlobe /> */}
+                    <span>{getCurrentLanguageLabel()}</span>
+                    <FaChevronDown className={`language-chevron ${isLanguageOpen ? 'language-chevron-open' : ''}`} />
+                </button>
+
+                {isLanguageOpen && (
+                    <div className="language-dropdown">
+                        {languages.map((lang) => (
+                            <button
+                                key={lang.code}
+                                className={`language-option ${currentLanguage === lang.code ? 'language-option-active' : ''}`}
+                                onClick={() => setLanguage(lang.code)}
+                            >
+                                <span className="language-flag">{lang.flag}</span>
+                                <span className="language-label">{lang.label}</span>
+                                {currentLanguage === lang.code && (
+                                    <FaCheck className="language-check" />
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                )}
             </div>
 
             {/* Back to Top Button */}

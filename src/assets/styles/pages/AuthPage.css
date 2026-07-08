@@ -189,17 +189,14 @@
 @keyframes slideInLeft {
     from {
         opacity: 0;
-        transform: translateY(-500px) scale(0.5);
+        transform: translateY(0) scale(0.2);
+        z-index: 0;
     }
-
-    /* 30% {
-        opacity: 0.5;
-        transform: translateY(-130px) scale(0.5);
-    } */
 
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
+        z-index: 0;
     }
 }
 
@@ -207,23 +204,25 @@
     from {
         opacity: 1;
         transform: translateY(0) scale(1);
+        z-index: 100;
     }
 
-    /* 60% {
-        opacity: 0.5;
-        transform: translateY(130px) scale(0.5);
-    } */
+    70% {
+        opacity: 1;
+        transform: translateY(150px) scale(0.3);
+    }
 
     to {
         opacity: 0;
-        transform: translateY(500px) scale(0.5);
+        transform: translateY(500px) scale(0);
+        z-index: 100;
     }
 }
 
 .auth-card-active {
-    animation: slideInLeft 0.75s ease forwards;
+    animation: slideInLeft 1s ease forwards;
 }
 
 .auth-card-inactive {
-    animation: slideOutRight 0.75s ease forwards;
+    animation: slideOutRight 0.5s ease forwards;
 }
