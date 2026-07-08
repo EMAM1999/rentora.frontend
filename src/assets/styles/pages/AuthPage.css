@@ -1,0 +1,220 @@
+/* Auth Page - Different backgrounds per tab */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-4);
+    transition: background 0.5s ease;
+}
+
+/* Login background - Blue gradient */
+/* .auth-page-login {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+} */
+
+/* Register background - Green gradient */
+/* .auth-page-register {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+} */
+
+.auth-container {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.auth-card {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-8);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+}
+
+/* Auth Tabs */
+.auth-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: var(--spacing-6);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 2px solid var(--gray-200);
+}
+
+.auth-tab {
+    flex: 1;
+    padding: var(--spacing-3);
+    background: white;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+}
+
+.auth-tab:hover:not(.auth-tab-active) {
+    background: var(--gray-50);
+}
+
+.auth-tab-active {
+    color: white;
+}
+
+/* Login active tab - matches login background */
+.auth-tab-active:first-child {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Register active tab - matches register background */
+.auth-tab-active:last-child {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+/* Cards Container */
+.auth-cards-container {
+    position: relative;
+    overflow: hidden;
+    min-height: 500px;
+}
+
+/* Individual Card Slides */
+.auth-card-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    transform: translateX(40px) scale(0.95);
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.auth-card-active {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    pointer-events: all;
+    visibility: visible;
+    position: relative;
+}
+
+.auth-card-inactive {
+    opacity: 0;
+    transform: translateX(-40px) scale(0.95);
+    pointer-events: none;
+    visibility: hidden;
+    position: absolute;
+}
+
+/* Login Container - Keep your existing styles */
+.login-container {
+    width: 100%;
+}
+
+.login-card {
+    background: white;
+    width: 100%;
+}
+
+/* Register Container - Keep your existing styles */
+.register-container {
+    width: 100%;
+}
+
+.register-card {
+    background: white;
+    width: 100%;
+}
+
+/* Auth Link Button */
+.auth-link-btn {
+    background: none;
+    border: none;
+    color: #667eea;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.95rem;
+    padding: 0;
+    transition: color 0.3s ease;
+}
+
+.auth-link-btn:hover:not(:disabled) {
+    text-decoration: underline;
+}
+
+/* Login page link color */
+.auth-page-login .auth-link-btn {
+    color: #667eea;
+}
+
+.auth-page-login .auth-link-btn:hover {
+    color: #764ba2;
+}
+
+/* Register page link color */
+.auth-page-register .auth-link-btn {
+    color: #11998e;
+}
+
+.auth-page-register .auth-link-btn:hover {
+    color: #0d7a6e;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .auth-card {
+        padding: var(--spacing-6);
+    }
+
+    .auth-tabs {
+        flex-direction: row;
+    }
+
+    .auth-tab {
+        padding: var(--spacing-2);
+        font-size: 0.9rem;
+    }
+
+    .auth-cards-container {
+        min-height: 480px;
+    }
+}
+
+/* Animation for smoother transition */
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateX(30px) scale(0.95);
+    }
+}
+
+.auth-card-active {
+    animation: slideInLeft 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.auth-card-inactive {
+    animation: slideOutRight 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}

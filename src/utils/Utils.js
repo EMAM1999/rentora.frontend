@@ -1,20 +1,4 @@
-import { ProcessMreepRequestAsync } from "../redux/form3at/equipment/thunk"
-import { form3atDetailFlowRequestAsync } from "../redux/form3at/form3atDetailFlow/thunk"
-import processMokaysaRequestAsync from "../redux/form3at/mokaysa/thunk/processMokaysa"
-import { processTransactionRequestAsync } from "../redux/form3at/transactionRequest/thunk"
-import { getUserByUserRoleAndSiteIdRequestAsync } from "../redux/admin/user/thunk"
 import apiClient from "./services/apiClient";
-import { DefaultRoute, Routes } from "../router/routes";
-import {
-  F_2AT_MASTER,
-  F_3AT_DETAIL,
-  F_3AT_MASTER,
-  F_4AT_CNUN,
-  F_4AT_REUN,
-  F_EN_PERM,
-  F_EX_PERM
-} from "../redux/formCodes";
-import { userTitleCodes } from "./constants"
 import moment from 'moment-timezone';
 moment.locale('ar_SA');
 

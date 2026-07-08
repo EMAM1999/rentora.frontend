@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import api from '../services/xapi';
 import toast from 'react-hot-toast';
+import { getUserProfileRequest } from '../services/requests/User';
 
 const AuthContext = createContext();
 
@@ -24,16 +25,14 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   const loadUser = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get('/auth/me');
-      setUser(response.data.user);
-    } catch (error) {
-      console.error('Failed to load user:', error);
-      logout();
-    } finally {
-      setLoading(false);
-    }
+    getUserProfileRequest({
+      setIsLoading: setLoading,
+      setData: (data) => setUser(data.user),
+      onFailure: (error) => {
+        console.error('Failed to load user:', error.data.message);
+        logout();
+      }
+    });
   };
 
   const register = async (userData) => {
@@ -76,7 +75,7 @@ export function AuthProvider({ children }) {
 
   const updateProfile = async (data) => {
     try {
-      const response = await api.put('/users/me', data);
+      const response = await api.put('/auth/me', data);
       setUser(response.data.user);
       toast.success('Profile updated successfully!');
       return { success: true };
@@ -89,7 +88,7 @@ export function AuthProvider({ children }) {
 
   const changePassword = async (current_password, new_password) => {
     try {
-      await api.put('/users/me/password', { current_password, new_password });
+      await api.put('/auth/me/password', { current_password, new_password });
       toast.success('Password changed successfully!');
       return { success: true };
     } catch (error) {

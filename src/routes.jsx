@@ -1,10 +1,12 @@
 import React from 'react';
 import { Suspense, lazy } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Outlet } from 'react-router-dom';
 import LoadingSpinner from './components/ui/LoadingSpinner';
 import { Navbar } from './components/common/Navbar';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import Layout from './components/layout/Layout';
+import { Footer } from './components/common/Footer';
+import AuthPage from './pages/auth/AuthPage';
 
 // Lazy load pages
 const HomePage = lazy(() => import('./pages/HomePage/HomePage'));
@@ -26,15 +28,19 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 export function AppRoutes() {
   return (
     <Suspense fallback={<LoadingSpinner />}>
-      <Navbar />
-      <Layout>
-        <Routes>
+      <Routes>
+        {/* Route without Navbar/Layout (e.g., Login, Register) */}
+        {/* <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} /> */}
+
+        {/* Routes with Navbar and Layout */}
+        <Route element={<LayoutWithNavbar />}>
+          <Route path="/login" element={<AuthPage tab='login' />} />
+          <Route path="/register" element={<AuthPage tab='register' />} />
           {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
           <Route path="/stores" element={<StoresPage />} />
           <Route path="/stores/:id" element={<StoreDetailPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/map" element={<MapPage />} />
 
@@ -48,11 +54,24 @@ export function AppRoutes() {
             <Route path="/chat/:storeId?" element={<ChatPage />} />
             <Route path="/analytics/:storeId?" element={<AnalyticsPage />} />
           </Route>
+        </Route>
 
-          {/* 404 Route */}
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Layout>
+        {/* 404 Route */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
     </Suspense>
+  );
+}
+
+// Helper component for layout structure
+function LayoutWithNavbar() {
+  return (
+    <>
+      <Navbar />
+      <Layout>
+        <Outlet />
+      </Layout>
+      <Footer />
+    </>
   );
 }

@@ -152,7 +152,7 @@
   height: 64px;
 }
 
-.navbar-logo {
+/* .navbar-logo {
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
@@ -160,12 +160,12 @@
   font-weight: 700;
   color: var(--gray-900);
   text-decoration: none;
-}
+} */
 
-.navbar-logo-icon {
+/* .navbar-logo-icon {
   color: var(--primary-600);
   font-size: 1.5rem;
-}
+} */
 
 .navbar-links {
   display: flex;

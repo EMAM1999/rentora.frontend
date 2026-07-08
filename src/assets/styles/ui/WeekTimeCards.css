@@ -1,0 +1,119 @@
+/* Working Hours Styles */
+.working-hours-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: var(--spacing-4);
+    margin-top: var(--spacing-2);
+}
+
+.working-hours-day {
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-3);
+    border: 1px solid var(--gray-200);
+    transition: all var(--transition-fast);
+    border-color: var(--gray-200);
+}
+
+.working-hours-day-selected {
+    background: var(--success-50);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-3);
+    border: 1px solid var(--success-500);
+    transition: all var(--transition-fast);
+}
+
+.working-hours-day:hover {
+    border-color: var(--primary-300);
+}
+
+.working-hours-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-2);
+}
+
+
+
+.working-hours-day-label {
+    font-weight: 600;
+    color: var(--gray-700);
+    font-size: 0.95rem;
+    text-transform: capitalize;
+}
+
+.working-hours-closed-label {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    cursor: pointer;
+}
+
+.working-hours-closed-label input {
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+}
+
+.working-hours-inputs {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--spacing-2);
+}
+
+.working-hours-time {
+    flex: 1;
+    padding: var(--spacing-1) var(--spacing-2);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    background: white;
+    transition: all var(--transition-fast);
+    min-width: 0;
+}
+
+.working-hours-time:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.working-hours-time:disabled {
+    background: var(--gray-100);
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.working-hours-separator {
+    color: var(--gray-400);
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+
+
+/* Responsive */
+@media (max-width: 700px) {
+    .working-hours-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .working-hours-inputs {
+        flex-wrap: wrap;
+    }
+
+    .working-hours-time {
+        flex: 1;
+        min-width: 80px;
+    }
+}
+
+@media (max-width: 450px) {
+    .working-hours-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -8,10 +8,13 @@
 @import './ui/MapView.css';
 @import './ui/Layout.css';
 @import './ui/Announcements.css';
+@import './ui/Footer.css';
+@import './ui/WeekTimeCards.css';
 
 @import './pages/AdminDashboard.css';
 @import './pages/LoginPage.css';
 @import './pages/RegisterPage.css';
+@import './pages/AuthPage.css';
 
 @import './pages/HomePage.css';
 @import './pages/DashboardPage.css';

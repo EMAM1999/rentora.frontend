@@ -11,22 +11,17 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    try {
-      getApprovedStoresRequest({
-        params: {
-          "limit": 10,
-          "sort": "rating"
-        },
-        setIsLoading: setLoading,
-        onSuccess: (data) => {
-          setFeaturedStores(data.stores || []);
-        }
-      });
-    } catch (error) {
-      console.error('Failed to fetch stores:', error);
-    } finally {
-      // setLoading(false);
-    }
+    getApprovedStoresRequest({
+      params: {
+        "limit": 10,
+        "sort": "rating"
+      },
+      setIsLoading: setLoading,
+      onSuccess: (data) => {
+        setFeaturedStores(data.stores || []);
+      },
+      onFailure: (error) => console.error('Failed to fetch stores:', error.data.message)
+    });
   }, []);
 
 

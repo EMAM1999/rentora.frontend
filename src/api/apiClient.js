@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { getObjectStorage } from '../utils/Storage';
 
-const TIMEOUT = 1000 * 10;
+const TIMEOUT = 1000 * 5;
 
 /**
  * Configurable HTTP dispatcher to send and fetch data back and forth from the configured backend API.

@@ -5,7 +5,7 @@ import { createCachableGetRequest } from "../../api/requests";
 import { getObjectStorage, isExistStorage, removeStorage, setObjectStorage } from "../../utils/Storage";
 
 export const getMyStoresRequest = createGetRequest({
-    endPoint: "/users/me/stores"
+    endPoint: "/auth/me/stores"
 });
 export const getApprovedStoresRequest = createGetRequest({
     endPoint: "/stores"

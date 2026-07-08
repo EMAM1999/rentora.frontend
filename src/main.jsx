@@ -9,11 +9,11 @@ if (loadingElement) {
     loadingElement.style.opacity = '0';
     setTimeout(() => {
         loadingElement.remove();
-    }, 500);
+    }, 2000);
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-    <React.StrictMode>
+    // <React.StrictMode>
         <App />
-    </React.StrictMode>
+    // </React.StrictMode>
 )

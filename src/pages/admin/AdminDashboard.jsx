@@ -13,7 +13,7 @@ import { deleteStoreRequest, getStoresTypesRequest } from '../../services/reques
 
 export default function AdminDashboard() {
   const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [pendingStores, setPendingStores] = useState([]);
   const [allStores, setAllStores] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
@@ -26,23 +26,22 @@ export default function AdminDashboard() {
     fetchAdminData();
   }, []);
 
-  const fetchAdminData = async () => {
+  const fetchAdminData = () => {
     getPendingStoresRequest({
-      setIsLoading: setLoading,
       setData: (data) => setPendingStores(data.stores || []),
       onFailure: (error) => toast.error('Failed to load Pending Stores data')
     });
     getAllStoresRequest({
-      setIsLoading: setLoading,
-      setData: (data) => setAllStores(data.stores || [])
+      // setIsLoading: setLoading,
+      setData: (data) => setAllStores(data.stores || []),
     });
     getAnnouncementsRequest({
-      setIsLoading: setLoading,
+      // setIsLoading: setLoading,
       setData: (data) => setAnnouncements(data.announcements || []),
       onFailure: (error) => toast.error('Failed to load Announcements data')
     });
     getStoresTypesRequest({
-      setIsLoading: setLoading,
+      // setIsLoading: setLoading,
       setData: (data) => setStoreTypes(data.types || []),
     });
   };
