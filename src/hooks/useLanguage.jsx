@@ -3,7 +3,7 @@ import { getStorage, setStorage } from '../utils/Storage';
 
 // Cache for all loaded language files
 const cachedLanguageData = {};
-let currentLanguage = 'en'; // Default language
+let currentLanguage = 'en';
 let isLoading = false;
 const loadingPromises = {};
 
@@ -13,9 +13,7 @@ export const Languages = {
     fr: "fr",
     es: "es",
     de: "de"
-
 };
-
 
 export const useLanguage = (pageName = null, initialLanguage = "ar") => {
     const [languageData, setLanguageData] = useState(null);
@@ -56,21 +54,18 @@ export const useLanguage = (pageName = null, initialLanguage = "ar") => {
                     // Load specific page file
                     filesToLoad = ["common", pageName];
                 } else {
-                    // Load all JSON files from the languages directory
-                    // This requires a manifest or we need to fetch dynamically
-                    // We'll use a manifest approach or fetch all known files
+                    // Try to get manifest first
                     try {
-                        // Try to get manifest first
-                        const manifestResponse = await fetch('/src/assets/languages/manifest.json');
+                        const basePath = process.env.LANGUAGE_PATH || '/assets/languages/';
+                        const manifestResponse =
+                            await fetch(`${basePath}manifest.json`);
                         if (manifestResponse.ok) {
                             const manifest = await manifestResponse.json();
                             filesToLoad = manifest.files || [];
                         } else {
-                            // If no manifest, try to load common pages
                             filesToLoad = ['common'];
                         }
                     } catch {
-                        // Fallback to common pages
                         filesToLoad = ['common'];
                     }
                 }
@@ -81,12 +76,10 @@ export const useLanguage = (pageName = null, initialLanguage = "ar") => {
                     try {
                         const data = await loadLanguageFile(file);
                         if (data) {
-                            // Merge the data
                             Object.keys(data).forEach(key => {
                                 if (!loadedData[key]) {
                                     loadedData[key] = {};
                                 }
-                                // Merge translations for each language
                                 Object.keys(data[key]).forEach(langCode => {
                                     loadedData[key][langCode] = data[key][langCode];
                                 });
@@ -129,7 +122,8 @@ export const useLanguage = (pageName = null, initialLanguage = "ar") => {
         // Create loading promise
         loadingPromises[fileName] = (async () => {
             try {
-                const response = await fetch(`/src/assets/languages/${fileName}.json?v=${Date.now()}`);
+                const basePath = process.env.LANGUAGE_PATH || '/assets/languages/';
+                const response = await fetch(`${basePath}${fileName}.json?v=${Date.now()}`);
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
@@ -154,18 +148,15 @@ export const useLanguage = (pageName = null, initialLanguage = "ar") => {
             return key;
         }
 
-        // Get the translation for the key in the current language
         const keyData = languageData[key];
         if (!keyData) {
             console.warn(`Translation key '${key}' not found`);
             return key;
         }
 
-        // Get the translation for the current language
         let translation = keyData[currentLanguage];
 
         if (translation === undefined || translation === null || translation === '') {
-            // Fallback to English if translation is missing or empty
             const fallbackTranslation = keyData['en'];
             if (fallbackTranslation) {
                 console.warn(`Translation for '${key}' in '${currentLanguage}' not found, falling back to English`);
@@ -176,7 +167,6 @@ export const useLanguage = (pageName = null, initialLanguage = "ar") => {
             }
         }
 
-        // Replace parameters in the translation string
         if (params && Object.keys(params).length > 0) {
             Object.keys(params).forEach(paramKey => {
                 translation = translation.replace(new RegExp(`{{${paramKey}}}`, 'g'), params[paramKey]);
@@ -189,7 +179,6 @@ export const useLanguage = (pageName = null, initialLanguage = "ar") => {
     // Function to change language
     const changeLanguage = useCallback((newLanguage) => {
         setLoading(true);
-        // Check if the language exists in the data
         const firstKey = Object.keys(languageData || {})[0];
         if (firstKey && languageData[firstKey] && languageData[firstKey][newLanguage] !== undefined) {
             setLang(newLanguage);
@@ -214,7 +203,6 @@ export const useLanguage = (pageName = null, initialLanguage = "ar") => {
             if (data && isMounted.current) {
                 setLanguageData(prevData => {
                     const newData = { ...prevData };
-                    // Merge new data
                     Object.keys(data).forEach(key => {
                         if (!newData[key]) {
                             newData[key] = {};
@@ -239,6 +227,6 @@ export const useLanguage = (pageName = null, initialLanguage = "ar") => {
         error,
         languageData,
         getAvailableLanguages,
-        loadPage // Function to load additional pages dynamically
+        loadPage
     };
-}
+};
