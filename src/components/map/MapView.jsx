@@ -2,12 +2,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { Link } from 'react-router-dom';
-import { FaLocationArrow, FaPlus, FaSearch, FaTimes, FaStore, FaFilter, FaRuler } from 'react-icons/fa';
+import { FaLocationArrow, FaPlus, FaSearch, FaTimes, FaStore, FaFilter, FaRuler, FaPhone, FaVoicemail, FaMailBulk, FaEnvelope } from 'react-icons/fa';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import 'leaflet/dist/leaflet.css';
 import StoreTypeSelect from '../search/StoreTypeSelect';
 import { getApprovedStoresRequest, getStoresTypesRequest } from '../../services/requests/stores';
+import { getObjectStorage, setObjectStorage } from '../../utils/Storage';
+import { getLocation, getTodayName, isInRangeTime } from '../../utils/helpers';
 
 // Fix for default marker icons in Leaflet with React
 delete L.Icon.Default.prototype._getIconUrl;
@@ -55,42 +57,189 @@ const MapClickHandler = ({ onMapClick }) => {
   return null;
 };
 
-// Component to handle geolocation - Now with better visibility
+// Component to handle geolocation - Fixed version
 const LocationControl = ({ setCenter, setUserLocation, userLocation }) => {
   const map = useMap();
 
   const handleLocate = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          const newLocation = [latitude, longitude];
-          setUserLocation(newLocation);
-          setCenter(newLocation);
-          map.flyTo(newLocation, 15);
-          toast.success('Location updated!');
-        },
-        (error) => {
-          toast.error('Unable to get your location. Please check your permissions.');
-          console.error('Geolocation error:', error);
-        }
-      );
-    } else {
-      toast.error('Geolocation is not supported by your browser.');
+    const loadingToastId = toast.loading('Updating your location',
+      {
+        duration: Infinity
+      }
+    );
+
+    const storedLocation = getObjectStorage('current_location');
+    if (storedLocation) {
+      const loadingToastId2 = toast.loading('Using your last loaded location.');
+      toast.dismiss(loadingToastId2);
+      setUserLocation(storedLocation);
+      setCenter(storedLocation);
+      map.flyTo(storedLocation, 15);
     }
+
+    getLocation()
+      .then(loc => {
+        toast.dismiss(loadingToastId);
+        toast.success('Location updated !');
+        const newLocation = [loc.latitude, loc.longitude];
+        setUserLocation(newLocation);
+        setCenter(newLocation);
+        map.flyTo(newLocation, 15);
+      })
+      .catch(err => {
+        toast.dismiss(loadingToastId);
+        toast.error(err);
+      });
+  }
+  useEffect(() => {
+    if (!map) return;
+
+    // Create custom control
+    const CustomControl = L.Control.extend({
+      onAdd: function () {
+        const div = L.DomUtil.create('div', 'custom-location-control leaflet-bar');
+        div.innerHTML = `
+          <button 
+            class="locate-btn" 
+            title="Find my location"
+            style="
+              background: white;
+              border: 2px solid rgba(0,0,0,0.2);
+              border-radius: 4px;
+              padding: 8px 12px;
+              cursor: pointer;
+              font-size: 18px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 34px;
+              height: 34px;
+              box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+            "
+          >
+            <svg 
+              viewBox="0 0 24 24" 
+              width="18" 
+              height="18" 
+              fill="none" 
+              stroke="currentColor" 
+              stroke-width="2"
+            >
+              <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+          </button>
+        `;
+
+        // Prevent click events from propagating to the map
+        L.DomEvent.disableClickPropagation(div);
+
+        // Add click handler
+        const button = div.querySelector('.locate-btn');
+        button.addEventListener('click', handleLocate);
+
+        return div;
+      }
+    });
+
+    // Add the control to the map
+    const control = new CustomControl({ position: 'topright' });
+    control.addTo(map);
+
+    // Cleanup
+    return () => {
+      map.removeControl(control);
+    };
+  }, [map, handleLocate]);
+
+  return null;
+};
+
+// Component for distance slider control on the map
+const DistanceSliderControl = ({ distance, setDistance, userLocation, fetchStores }) => {
+  const map = useMap();
+
+  const handleDistanceChange = (e) => {
+    const newDistance = parseInt(e.target.value);
+    setDistance(newDistance);
+    // if (userLocation) {
+    //   fetchStores();
+    // }
   };
 
-  return (
-    <div className="custom-location-control">
-      <button
-        onClick={handleLocate}
-        className="locate-btn"
-        title="Find my location"
-      >
-        <FaLocationArrow />
-      </button>
-    </div>
-  );
+  useEffect(() => {
+    if (!map) return;
+
+    // Create custom control for distance slider
+    const DistanceControl = L.Control.extend({
+      onAdd: function () {
+        const div = L.DomUtil.create('div', 'custom-distance-control leaflet-bar leaflet-control');
+
+        // Create the control HTML with native HTML slider
+        div.innerHTML = `
+          <div class="distance-control-content">
+            <div class="distance-label">DISTANCE</div>
+            
+            <div class="distance-value-display">
+              <span class="distance-number">${distance}</span>
+              <span class="distance-unit">Km</span>
+            </div>
+            
+            <div class="slider-wrapper-vertical">
+              <input 
+                type="range" 
+                min="1" 
+                max="50" 
+                value="${distance}"
+                class="distance-slider-html"
+                orient="vertical"
+              />
+            </div>
+            
+                      
+            <div class="distance-status">
+              ${userLocation ? '<span class="status-active">● Active</span>' : '<span class="status-inactive">○ Location off</span>'}
+            </div>
+          </div>
+        `;
+
+        // Get the slider element
+        const slider = div.querySelector('.distance-slider-html');
+
+        // Update function
+        const updateSlider = (e) => {
+
+          const val = parseInt(e.target.value);
+
+          // Update the displayed value
+          const numberDisplay = div.querySelector('.distance-number');
+          if (numberDisplay) numberDisplay.textContent = val;
+
+          // Call the handler
+          handleDistanceChange(e);
+        };
+
+        // Add event listeners
+        // slider.addEventListener('input', updateSlider);
+        slider.addEventListener('click', updateSlider);
+
+        // Prevent map interactions
+        L.DomEvent.disableClickPropagation(div);
+        L.DomEvent.disableScrollPropagation(div);
+
+        return div;
+      }
+    });
+
+    const control = new DistanceControl({ position: 'topleft' });
+    control.addTo(map);
+
+    return () => {
+      map.removeControl(control);
+    };
+  }, [map, distance, userLocation]);
+
+  return null;
 };
 
 // Main MapView Component
@@ -98,43 +247,49 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
   const { user } = useAuth();
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [center, setCenter] = useState([40.7128, -74.0060]);
+  const [center, setCenter] = useState(getObjectStorage('current_location') ?? [30.911408914581322, 31.05496051396478]);
   const [zoom, setZoom] = useState(13);
-  const [userLocation, setUserLocation] = useState(null);
+  const [userLocation, setUserLocation] = useState(getObjectStorage('current_location'));
   const [showAddMarker, setShowAddMarker] = useState(false);
   const [newStoreLocation, setNewStoreLocation] = useState(null);
   const [showStoreForm, setShowStoreForm] = useState(false);
   const [filterRadius, setFilterRadius] = useState(10);
   const [filterType, setFilterType] = useState('');
   const [storeTypes, setStoreTypes] = useState([]);
+  const [distance, setDistance] = useState(10);
+
   const mapRef = useRef();
 
   // Load stores and store types
   useEffect(() => {
     fetchStores();
-    fetchStoreTypes();
+    getStoresTypesRequest({
+      onSuccess: (data) => {
+        setStoreTypes(data.types || []);
+      }
+    });
   }, []);
 
   // Filter stores when location or radius changes
   useEffect(() => {
+
     if (userLocation) {
       fetchStores();
     }
   }, [userLocation, filterRadius, filterType]);
 
-  const fetchStores = async () => {
 
-    const params = new URLSearchParams();
+  const fetchStores = async () => {
+    const params = {};
     if (filterType) {
-      params.append('type', filterType);
+      params['type'] = filterType;
     }
 
     if (userLocation) {
-      params.append('lat', userLocation[0]);
-      params.append('lng', userLocation[1]);
-      params.append('radius', filterRadius);
+      params['lat'] = userLocation[0];
+      params['lng'] = userLocation[1];
+      params['radius'] = filterRadius;
     }
-
     // const queryString = params.toString();
     // if (queryString) {
     //   url += `?${queryString}`;
@@ -147,19 +302,7 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
         setStores(data.stores || []);
       },
       onFailure: (error) => {
-        console.error('Failed to fetch stores:', error);
         toast.error('Failed to load stores');
-      }
-    });
-  };
-
-  const fetchStoreTypes = async () => {
-    getStoresTypesRequest({
-      onSuccess: (data) => {
-        setStoreTypes(data.types || []);
-      },
-      onFailure: (error) => {
-        console.error('Failed to fetch store types:', error.data.message);
       }
     });
   };
@@ -182,7 +325,7 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
         longitude: newStoreLocation[1],
       };
 
-      postStore
+      // postStore
       const response = await api.post('/stores', formData);
       toast.success('Store created successfully!');
       setShowStoreForm(false);
@@ -206,6 +349,7 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
 
   const handleUserLocation = (location) => {
     setUserLocation(location);
+    setObjectStorage('current_location', location);
     setCenter(location);
   };
 
@@ -215,14 +359,15 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
 
   const applyFilters = () => {
     fetchStores();
-    toast.info('Filters Applied');
+    toast.success('Filters Applied');
   };
+
   const clearFilters = () => {
     setFilterType('');
     setFilterRadius(10);
     setUserLocation(null);
     fetchStores();
-    toast.info('Filters cleared');
+    toast.success('Filters cleared');
   };
 
   return (
@@ -263,7 +408,6 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
                 onChange={(e) => {
                   const newRadius = parseInt(e.target.value);
                   setFilterRadius(newRadius);
-                  setFilterType(e.target.value);
                   fetchStores();
                 }}
                 className="filter-select"
@@ -343,21 +487,30 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
             setUserLocation={handleUserLocation}
             userLocation={userLocation}
           />
+          {/* Location radius filter Control - Now visible on the map */}
+          {userLocation &&
+            <DistanceSliderControl
+              distance={filterRadius}
+              setDistance={setFilterRadius}
+              userLocation={userLocation}
+              fetchStores={fetchStores}
+            />
+          }
 
           {/* User Location Marker */}
-          {userLocation && (
+          {(userLocation ?? getObjectStorage('current_location')) && (
             <Marker
-              position={userLocation}
+              position={userLocation ?? getObjectStorage('current_location')}
               icon={L.divIcon({
                 className: 'user-location-marker',
                 html: '<div class="user-pulse"></div>',
-                iconSize: [20, 20],
+                iconSize: [30, 30],
               })}
             >
               <Popup>
                 <div className="map-popup">
                   <h4>Your Location</h4>
-                  <p>You are here</p>
+                  {/* <p>You are here</p> */}
                   <p className="popup-radius">Showing stores within {filterRadius}km</p>
                 </div>
               </Popup>
@@ -365,42 +518,56 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
           )}
 
           {/* Store Markers */}
-          {stores.map((store) => (
-            <CustomMarker
-              key={store.id}
-              position={[store.latitude ?? 30.911365, store.longitude ?? 31.055]}
-              status={store.is_active ? 'active' : 'inactive'}
-              isOwner={isStoreOwner(store)}
-            >
-              <Popup>
-                <div className="map-popup">
-                  <div className="popup-header">
-                    <h3>{store.name}</h3>
-                    {store.rating_avg > 0 && (
-                      <span className="popup-rating">⭐ {store.rating_avg}</span>
+          {stores.map((store) => {
+            let hours = store.working_hours[getTodayName()];
+            let opened = isInRangeTime(hours?.open, hours?.close)
+
+            return (
+              <CustomMarker
+                key={store.id}
+                position={[store.latitude, store.longitude]}
+                status={opened ? 'active' : 'inactive'}
+                isOwner={isStoreOwner(store)}
+              >
+                <Popup>
+                  <div className="map-popup">
+                    <div className="popup-header">
+                      <h3>{store.name}</h3>
+                      {store.rating_avg > 0 && (
+                        <span className="popup-rating">⭐ {Math.round(store.rating_avg, 2)}</span>
+                      )}
+                    </div>
+                    <p className="popup-type">{store.store_type}</p>
+                    <p className="popup-phone">
+                      <a href={`tel:${store.contact_phone}`}>
+                        <FaPhone /> {store.contact_phone}
+                      </a>
+                    </p>
+                    <p className="popup-email">
+                      <a href={`mailto::${store.contact_email}`}>
+                        <FaEnvelope /> {store.contact_email}
+                      </a>
+                    </p>
+                    {store.description && (
+                      <p className="popup-description">{store.description}</p>
                     )}
+                    <div className="popup-actions">
+                      <Link
+                        to={`/stores/${store.id}`}
+                        className="popup-link"
+                        onClick={() => handleStoreClick(store.id)}
+                      >
+                        View Store
+                      </Link>
+                      {isStoreOwner(store) && (
+                        <span className="popup-badge">Your Store</span>
+                      )}
+                    </div>
                   </div>
-                  <p className="popup-type">{store.store_type}</p>
-                  <p className="popup-address">{store.address}</p>
-                  {store.description && (
-                    <p className="popup-description">{store.description}</p>
-                  )}
-                  <div className="popup-actions">
-                    <Link
-                      to={`/stores/${store.id}`}
-                      className="popup-link"
-                      onClick={() => handleStoreClick(store.id)}
-                    >
-                      View Store
-                    </Link>
-                    {isStoreOwner(store) && (
-                      <span className="popup-badge">Your Store</span>
-                    )}
-                  </div>
-                </div>
-              </Popup>
-            </CustomMarker>
-          ))}
+                </Popup>
+              </CustomMarker>
+            )
+          })}
 
           {/* New Store Location Preview */}
           {showAddMarker && newStoreLocation && (

@@ -1,8 +1,12 @@
 export const isToday = day => {
+    return day.toLowerCase() === getTodayName();
+}
+
+export const getTodayName = () => {
     const today = new Date()
     const todayIndex = today.getDay() % 7;
     const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-    return day.toLowerCase() === days[todayIndex];
+    return days[todayIndex];
 }
 
 export const isInRangeTime = (from, to) => {
@@ -19,4 +23,19 @@ export const isInRangeTime = (from, to) => {
         now <= end
         /* eslint-enable */
     )
+}
+
+
+export function getLocation() {
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+            reject('Geolocation not supported');
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            pos => resolve(pos.coords),
+            err => reject('Unable to get your location.\nPlease check your permissions.')
+        );
+    });
 }

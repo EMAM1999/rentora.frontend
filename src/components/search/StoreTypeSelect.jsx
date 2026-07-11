@@ -30,7 +30,7 @@ export default function StoreTypeSelect({
                     setStoreCategories(data.categories || []);
                 },
                 onFailure: (error) =>
-                    console.error('Failed to fetch store types:', error.data.message)
+                    console.error('Failed to fetch store types:', error?.data?.message)
             }
         )
     };

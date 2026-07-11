@@ -21,7 +21,6 @@ export const createCachableGetRequest =
     } = {}) => {
       setIsLoading(true);
       const key = endPoint.replace(":id", id.toString());
-
       if (isExistStorage(key)) {
         const data = getObjectStorage(key);
         setData(data);
@@ -72,7 +71,6 @@ export const createGetRequest =
       api
         .get(endPoint.replace(":id", id.toString()), { params })
         .then((response) => {
-          console.log(response)
           let data = action(response.data);
           ifSuccess(data);
 

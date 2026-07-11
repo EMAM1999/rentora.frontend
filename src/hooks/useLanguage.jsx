@@ -17,7 +17,7 @@ export const Languages = {
 };
 
 
-export const useLanguage = (pageName = null, initialLanguage = null) => {
+export const useLanguage = (pageName = null, initialLanguage = "ar") => {
     const [languageData, setLanguageData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
