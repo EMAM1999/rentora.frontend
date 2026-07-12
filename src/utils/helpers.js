@@ -12,8 +12,8 @@ export const getTodayName = () => {
 export const isInRangeTime = (from, to) => {
     const today = new Date()
 
-    const start = from.split(':')[0] * 60 + from.split(':')[1];
-    const end = to.split(':')[0] * 60 + to.split(':')[1];
+    const start = parseFloat(from.split(':')[0]) * 60 + parseFloat(from.split(':')[1]);
+    const end = parseFloat(to.split(':')[0]) * 60 + to.split(':')[1];
     const now = today.getHours() * 60 + today.getMinutes();
 
     return (

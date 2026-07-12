@@ -314,7 +314,7 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
     }
     setNewStoreLocation([latlng.lat, latlng.lng]);
     setShowAddMarker(true);
-    setShowStoreForm(true);
+    // setShowStoreForm(true);
   };
 
   const handleAddStore = async (storeData) => {

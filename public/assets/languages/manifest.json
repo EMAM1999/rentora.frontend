@@ -1,5 +1,7 @@
 {
     "files": [
+        "login",
+        "register",
         "common",
         "footer"
     ]

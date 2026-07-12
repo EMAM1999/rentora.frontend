@@ -1,0 +1,50 @@
+{
+    "welcome": {
+        "ar": "مرحبا بك",
+        "en": "Welcome Back"
+    },
+    "welcome.login": {
+        "ar": "قم بتسجيل الدخول لحساب رنتورا الخاص بك",
+        "en": "Login to your Rentora account"
+    },
+    "input.email": {
+        "ar": "البريد الإلكتروني",
+        "en": "Email Address"
+    },
+    "input.email.placeholder": {
+        "ar": "your@email.com",
+        "en": "your@email.com"
+    },
+    "input.password": {
+        "ar": "الرقم السري",
+        "en": "Password"
+    },
+    "input.password.placeholder": {
+        "ar": "أدخل الرقم السري",
+        "en": "Enter your password"
+    },
+    "input.login.loading": {
+        "ar": "جاري تسجيل الدخول ...",
+        "en": "Logging in ..."
+    },
+    "input.login": {
+        "ar": "تسجيل الدخول",
+        "en": "Login"
+    },
+    "message.register": {
+        "ar": "ألا تمتلك حساب إلكتروني؟",
+        "en": "Don't have an account?"
+    },
+    "input.register": {
+        "ar": "إنشاء حساب جديد",
+        "en": "Register here"
+    },
+    "validation.email.required": {
+        "ar": "البريد الإلكتروني مطلوب",
+        "en": "Email is required"
+    },
+    "validation.email": {
+        "ar": "برجاء إدخال بريد إلكتروني صحيح (مثال: name@domain.com)",
+        "en": "Please enter a valid email address (e.g., name@domain.com)"
+    }
+}

@@ -120,6 +120,7 @@ export default function HomePage() {
             <LoadingSpinner />
           ) : featuredStores.length > 0 ? (
             <div className="stores-grid">
+              {console.log(featuredStores)}
               {featuredStores.map((store) => (
                 <StoreCard key={store.id} store={store} />
               ))}

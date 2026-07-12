@@ -1,12 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaStar, FaMapMarkerAlt, FaStore } from 'react-icons/fa';
+import { DynamicIcon } from '../ui/DynamicIcon';
 
 export default function StoreCard({ store }) {
   const {
     id,
     name,
-    store_type,
+    type_name,
+    type_icon,
     description,
     address,
     rating_avg,
@@ -23,7 +25,7 @@ export default function StoreCard({ store }) {
           <img src={primary_image} alt={name} />
         ) : (
           <div className="store-card-image-placeholder">
-            <FaStore />
+            <DynamicIcon iconName={type_icon} />
           </div>
         )}
 
@@ -31,9 +33,9 @@ export default function StoreCard({ store }) {
         {rating_avg > 0 && (
           <div className="store-card-badge">
             <FaStar />
-            <span>{rating_avg}</span>
+            <span>{Math.round(rating_avg, 2)}</span>
             <span style={{ fontWeight: 'normal', opacity: 0.6 }}>
-              ({rating_count})
+              ({Math.round(rating_count, 2)})
             </span>
           </div>
         )}
@@ -42,7 +44,7 @@ export default function StoreCard({ store }) {
       {/* Content */}
       <div className="store-card-content">
         <h3 className="store-card-title">{name}</h3>
-        <p className="store-card-type">{store_type}</p>
+        <p className="store-card-type">{type_name}</p>
         <p className="store-card-description">{description}</p>
 
         <div className="store-card-footer">

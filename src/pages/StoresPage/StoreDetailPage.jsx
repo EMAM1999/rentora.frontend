@@ -224,7 +224,7 @@ export default function StoreDetailPage() {
           </div>
 
           {/* Services */}
-          {store.services && store.services.length > 0 && (
+          {isOwner && store.services && store.services.length > 0 && (
             <div className="store-detail-services">
               <h2 className="store-detail-services-title">Available Services</h2>
               <div className="store-detail-services-grid">

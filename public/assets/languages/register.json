@@ -1,0 +1,134 @@
+{
+    "register": {
+        "ar": "إنشاء حساب جديد",
+        "en": "Create New Account"
+    },
+    "message.register": {
+        "ar": "إنضم لعائلة رنتورا الآن",
+        "en": "Join Rentora today "
+    },
+    "input.name": {
+        "ar": "الإسم الكامل",
+        "en": "Full Name"
+    },
+    "input.name.placeholder": {
+        "ar": "أدخل إسمك (8 أحرف على الأقل)",
+        "en": "John Doe (min 8 characters)"
+    },
+    "input.email": {
+        "ar": "البريد الإلكتروني",
+        "en": "Email Address"
+    },
+    "input.email.placeholder": {
+        "ar": "your@email.com",
+        "en": "your@email.com"
+    },
+    "input.phone": {
+        "ar": "رقم الهاتف",
+        "en": "Phone Number"
+    },
+    "input.phone.placeholder": {
+        "ar": "+1234567890",
+        "en": "+1234567890"
+    },
+    "input.password": {
+        "ar": "الرقم السري",
+        "en": "Password"
+    },
+    "input.password.placeholder": {
+        "ar": "6 رموز على الأقل",
+        "en": "Min 6 characters"
+    },
+    "input.password.confirm": {
+        "ar": "تأكيد الرقم السري",
+        "en": "Confirm Password"
+    },
+    "input.password.confirm.placeholder": {
+        "ar": "أدخل الرقم السري مجددا   ",
+        "en": "Confirm your password"
+    },
+    "input.register.loading": {
+        "ar": "جاري إنشاء حسابك الجديد ...",
+        "en": "Creating account ..."
+    },
+    "input.register": {
+        "ar": "إضغط لإنشاء حسابك الجديد",
+        "en": "Create your new account"
+    },
+    "input.login": {
+        "ar": "تسجيل الدخول",
+        "en": "Login Here"
+    },
+    "validation.name.required": {
+        "ar": "الإسم مطلوب",
+        "en": "Full name is required"
+    },
+    "validation.name": {
+        "ar": "مطلوب 8 أحرف على الأقل في الإسم",
+        "en": "Full name must be at least 8 characters long"
+    },
+    "validation.name.valid": {
+        "ar": "يبدو الإسم صحيحا",
+        "en": "Name looks good"
+    },
+    "validation.email.required": {
+        "ar": "البريد الإلكتروني مطلوب",
+        "en": "Email is required"
+    },
+    "validation.email": {
+        "ar": "برجاء إدخال بريد إلكتروني صحيح (مثال: name@domain.com)",
+        "en": "Please enter a valid email address (e.g., name@domain.com)"
+    },
+    "validation.email.valid": {
+        "ar": "يبدو عنوان البريد صحيحا",
+        "en": "Email looks good"
+    },
+    "validation.phone.required": {
+        "ar": "رقم الهاتف مطلوب",
+        "en": "Phone number is required"
+    },
+    "validation.phone": {
+        "ar": "برجاء إدخال رقم هاتف صحيح",
+        "en": "Please enter a valid phone number (7-15 digits)"
+    },
+    "validation.phone.valid": {
+        "ar": "يبدو رقم الهاتف صحيحا",
+        "en": "Phone looks good"
+    },
+    "validation.password.required": {
+        "ar": "الرقم السري مطلوب",
+        "en": "Password is required"
+    },
+    "validation.password": {
+        "ar": "يجب أن يناسب الرقم السري جميع الشروط",
+        "en": "Password must meet all requirements below"
+    },
+    "validation.password.length": {
+        "ar": "6 رموز على الأقل",
+        "en": "At least 6 characters long"
+    },
+    "validation.password.capital": {
+        "ar": "حرف واحد كبير على الأقل",
+        "en": "At least one capital letter"
+    },
+    "validation.password.small": {
+        "ar": "حرف واحد صغير على الأقل",
+        "en": "At least one small letter"
+    },
+    "validation.password.number": {
+        "ar": "رقم واحد على الأقل",
+        "en": "At least one number"
+    },
+    "validation.password.special": {
+        "ar": "رمز واحد مختلف على الأقل",
+        "en": "At least one special character"
+    },
+    "validation.confirm": {
+        "ar": "يرجى التأكد من الرقم السري",
+        "en": "Passwords do not match"
+    },
+    "validation.register": {
+        "ar": "يرجى إدخال البيانات بصورة صحيحة",
+        "en": "Please fix all errors before submitting"
+    }
+}

@@ -3,7 +3,6 @@ import { BrowserRouter } from 'react-router-dom';
 import { AppRoutes } from './routes';
 import { AuthProvider } from './contexts/AuthContext';
 import { Toaster } from 'react-hot-toast';
-import { useLanguage } from './hooks/useLanguage';
 
 const App = () => {
   return (

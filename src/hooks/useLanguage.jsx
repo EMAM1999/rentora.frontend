@@ -15,11 +15,11 @@ export const Languages = {
     de: "de"
 };
 
-export const useLanguage = (pageName = null, initialLanguage = "ar") => {
+export const useLanguage = (pageName = null, initialLanguage = null) => {
     const [languageData, setLanguageData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [lang, setLang] = useState(initialLanguage ?? getStorage("lang"));
+    const [lang, setLang] = useState(initialLanguage ?? getStorage("lang") ?? "ar");
     const isMounted = useRef(true);
 
     // Update current language
@@ -56,7 +56,7 @@ export const useLanguage = (pageName = null, initialLanguage = "ar") => {
                 } else {
                     // Try to get manifest first
                     try {
-                        const basePath = process.env.LANGUAGE_PATH || '/assets/languages/';
+                        const basePath = import.meta.env.LANGUAGE_PATH || '/assets/languages/';
                         const manifestResponse =
                             await fetch(`${basePath}manifest.json`);
                         if (manifestResponse.ok) {
@@ -122,7 +122,7 @@ export const useLanguage = (pageName = null, initialLanguage = "ar") => {
         // Create loading promise
         loadingPromises[fileName] = (async () => {
             try {
-                const basePath = process.env.LANGUAGE_PATH || '/assets/languages/';
+                const basePath = import.meta.env.LANGUAGE_PATH || '/assets/languages/';
                 const response = await fetch(`${basePath}${fileName}.json?v=${Date.now()}`);
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
