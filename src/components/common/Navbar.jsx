@@ -92,7 +92,12 @@ export function Navbar() {
                     onClick={() => toggleDropdown('profile')}
                   >
                     <div className="navbar-avatar">
-                      {user?.full_name?.charAt(0) || 'U'}
+                      {
+                        user.profile_image ?
+                          <img src={user.profile_image} />
+                          :
+                          user?.full_name?.charAt(0) || 'U'
+                      }
                     </div>
                     <span className="navbar-username">{user?.full_name}</span>
                     <FaChevronDown className="dropdown-icon" />

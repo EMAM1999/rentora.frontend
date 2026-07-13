@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/xapi';
 import { getStoresTypesRequest } from '../../services/requests/stores';
+import { DynamicIcon } from './DynamicIcon';
 
-export default function StoreTypeSelect({
+export function StoreTypeSelect({
+    name,
     value,
     onChange,
     className = "stores-select",
     categoryFilter = null,
     showCounts = false,
     placeholder = "All Types",
+    setCategories = () => { },
+    setTypes = () => { },
     ...params
 }) {
     const [storeTypes, setStoreTypes] = useState([]);
@@ -27,7 +31,9 @@ export default function StoreTypeSelect({
                     // setStoreTypes([])
                     // setStoreCategories([]);
                     setStoreTypes(data.types || []);
+                    setTypes(data.types || []);
                     setStoreCategories(data.categories || []);
+                    setCategories(data.categories || []);
                 },
                 onFailure: (error) =>
                     console.error('Failed to fetch store types:', error?.data?.message)
@@ -75,7 +81,7 @@ export default function StoreTypeSelect({
         const filteredTypes = getFilteredTypes();
         return (
             <select
-                name="type"
+                name={name}
                 value={value}
                 onChange={onChange}
                 className={className}
@@ -104,16 +110,19 @@ export default function StoreTypeSelect({
             disabled={loading}
             {...params}
         >
-            <option value="">{placeholder}</option>
+            <option key="All types" value="">{placeholder}</option>
             {groupedData.map(category => (
-                <optgroup key={category.id} label={`${category.icon} ${category.name}`}>
-                    {category.types.map(type => (
-                        <option key={type.id || type.store_type} value={type.id || type.store_type}>
-                            {type.name}
-                            {showCounts && type.store_count > 0 && ` (${type.store_count})`}
-                        </option>
-                    ))}
-                </optgroup>
+                <>
+                    <optgroup key={category.id} label={`${category.icon} ${category.name}`}>
+                        {/* {DynamicIcon({ iconName: category.icon })} */}
+                        {category.types.map(type => (
+                            <option key={type.id || type.name} value={type.id || type.name}>
+                                {type.name}
+                                {showCounts && type.store_count > 0 && ` (${type.store_count})`}
+                            </option>
+                        ))}
+                    </optgroup>
+                </>
             ))}
         </select>
     );

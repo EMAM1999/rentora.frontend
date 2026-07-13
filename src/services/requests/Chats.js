@@ -1,4 +1,4 @@
-import { createPostRequest , createCachableGetRequest, createGetRequest} from "../../api";
+import { createPostRequest , createGetRequest} from "../../api";
 
 export const getChatRequest = createGetRequest({
     endPoint: "/chat/store/:id",

@@ -3,15 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { FaPlus, FaTrash, FaClock } from 'react-icons/fa';
-import StoreTypeSelect from '../../components/search/StoreTypeSelect';
 import { getStoresTypesRequest, postNewStoreRequest } from '../../services/requests/stores';
+import { CustomSelect } from '../../components/ui/CustomSelect';
+import { StoreTypeSelect } from '../../components/ui/StoreTypeSelect';
 
 export default function CreateStorePage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [storeTypes, setStoreTypes] = useState([]);
   const [storeCategories, setStoreCategories] = useState([]);
-  const [loadingTypes, setLoadingTypes] = useState(true);
+  const [loadingTypes, setLoadingTypes] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('');
 
   // Working hours state
@@ -40,24 +41,23 @@ export default function CreateStorePage() {
     social_links: JSON.stringify({ facebook: '', instagram: '', twitter: '' })
   });
 
-  useEffect(() => {
-    fetchStoreTypes();
-  }, []);
+  // useEffect(() => {
+  //   fetchStoreTypes();
+  // }, []);
 
-  const fetchStoreTypes = async () => {
-    setLoadingTypes(true);
-    getStoresTypesRequest({
-      setIsLoading: setLoadingTypes,
-      onSuccess: (data) => {
-        setStoreTypes(data.types || []);
-        setStoreCategories(data.categories || []);
-      },
-      onFailure: (error) => {
-        console.error('Failed to fetch store types:', error.data.message);
-        toast.error('Failed to load store types');
-      }
-    });
-  };
+  // const fetchStoreTypes = async () => {
+  //   getStoresTypesRequest({
+  //     setIsLoading: setLoadingTypes,
+  //     onSuccess: (data) => {
+  //       setStoreTypes(data.types || []);
+  //       setStoreCategories(data.categories || []);
+  //     },
+  //     onFailure: (error) => {
+  //       console.error('Failed to fetch store types:', error.data.message);
+  //       toast.error('Failed to load store types');
+  //     }
+  //   });
+  // };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -136,39 +136,20 @@ export default function CreateStorePage() {
           <div className="create-store-grid">
             <div className="create-store-form-group">
               <label className="create-store-label">Store Category<span className="required">*</span></label>
-              <select
+              <CustomSelect
                 name="category_id"
                 value={formData.category_id}
                 onChange={handleChange}
                 className="create-store-select"
-                required
-              >
-                <option value="">Select a store category</option>
-
-                {/* Show categories as optgroups */}
-                {storeCategories.map(category => {
-                  const typesInCategory = storeTypes.filter(t => t.category_id === category.id);
-                  if (typesInCategory.length === 0) return null;
-                  return (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  );
-                })}
-              </select>
-              {/* {formData.type_id && (
-                <p className="create-store-hint">
-                  {storeTypes.find(t => t.id === parseInt(formData.type_id))?.category_name && (
-                    <>Category: {storeTypes.find(t => t.id === parseInt(formData.type_id))?.category_name}</>
-                  )}
-                </p> 
-              )}*/}
+                data={storeCategories}
+                placeholder="Select a store category"
+                optionLabel={(category) => category.name}
+                optionValue={(category) => category.id}
+              />
             </div>
 
             <div className="create-store-form-group">
               <label className="create-store-label">Store Type <span className="required">*</span></label>
-
-              {console.log(formData.type)}
               <StoreTypeSelect
                 value={formData.type_id}
                 onChange={(e) => {
@@ -178,6 +159,7 @@ export default function CreateStorePage() {
                 showCounts={true}
                 placeholder="Store Type"
                 categoryFilter={formData.category_id}
+                setCategories={setStoreCategories}
               />
 
               {/* {formData.type_id && (

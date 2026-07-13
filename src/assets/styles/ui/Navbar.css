@@ -130,6 +130,14 @@
   font-weight: 600;
   font-size: 0.875rem;
   color: var(--primary-600);
+  overflow: hidden; /* Important: clips the image to the rounded shape */
+}
+
+/* Add this rule for the image */
+.navbar-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* This ensures the image covers the area without distortion */
 }
 
 .navbar-username {

@@ -13,7 +13,7 @@
 
 .profile-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: var(--spacing-8);
 }
 
@@ -162,8 +162,116 @@
   .profile-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .profile-title {
     font-size: 1.75rem;
+  }
+}
+
+
+/*  */
+/* Profile Image Styles */
+.profile-avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--spacing-6);
+}
+
+.profile-avatar-container {
+  position: relative;
+  min-width: 240px;
+  min-height: 240px;
+  border-radius: 10% 30%;
+  overflow: hidden;
+  background: var(--gray-100);
+  border: 3px solid var(--gray-200);
+  transition: all var(--transition-fast);
+}
+
+.profile-avatar-container:hover {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.profile-avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  color: var(--gray-400);
+  background: var(--gray-50);
+}
+
+.profile-avatar-upload-btn {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  padding: var(--spacing-2);
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-1);
+  transition: all var(--transition-fast);
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.profile-avatar-container:hover .profile-avatar-upload-btn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.profile-avatar-upload-btn:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.profile-avatar-upload-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.profile-avatar-upload-btn svg {
+  font-size: 1rem;
+}
+
+.profile-avatar-input {
+  display: none;
+}
+
+.profile-avatar-loading {
+  margin-top: var(--spacing-2);
+  font-size: 0.875rem;
+  color: var(--gray-500);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Update responsive styles */
+@media (max-width: 768px) {
+  .profile-avatar-container {
+    width: 100px;
+    height: 100px;
   }
 }

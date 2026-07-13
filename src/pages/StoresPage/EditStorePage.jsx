@@ -4,8 +4,8 @@ import api from '../../services/xapi';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
-import StoreTypeSelect from '../../components/search/StoreTypeSelect';
 import { WeekTimeCards } from '../../components/common/WeekTimeCards';
+import { StoreTypeSelect } from '../../components/ui/StoreTypeSelect';
 
 export default function EditStorePage() {
   const { id } = useParams();

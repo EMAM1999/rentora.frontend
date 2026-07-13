@@ -2,7 +2,6 @@ import React from 'react';
 
 import { useState, useEffect } from 'react';
 import { searchStores } from '../../services/requests/apiRequests';
-import StoreFilters from '../../components/search/StoreFilters';
 import StoreCard from '../../components/store/StoreCard';
 import { createGetRequest } from '../../services/request';
 

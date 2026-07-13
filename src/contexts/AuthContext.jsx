@@ -1,7 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import api from '../services/xapi';
 import toast from 'react-hot-toast';
-import { getUserProfileRequest } from '../services/requests/User';
+import { getUserProfileRequest, putUserPasswordRequest, putUserProfileRequest } from '../services/requests/User';
 
 const AuthContext = createContext();
 
@@ -74,29 +74,32 @@ export function AuthProvider({ children }) {
   };
 
   const updateProfile = async (data) => {
-    try {
-      const response = await api.put('/auth/me', data);
-      setUser(response.data.user);
-      toast.success('Profile updated successfully!');
-      return { success: true };
-    } catch (error) {
-      const message = error.response?.data?.message || 'Update failed';
-      toast.error(message);
-      return { success: false, error: message };
-    }
+    let result = {}
+    await putUserProfileRequest({
+      body: data,
+      onSuccess: (_) => toast.success('Profile updated successfully!'),
+      onFailure: (error) => toast.error(error?.data?.message || 'Update failed'),
+      setData: () => {
+        result = { success: true }
+        loadUser();
+      },
+      setError: (error) => result = { success: false, error: error }
+    })
+    return result;
   };
 
   const changePassword = async (current_password, new_password) => {
-    try {
-      await api.put('/auth/me/password', { current_password, new_password });
-      toast.success('Password changed successfully!');
-      return { success: true };
-    } catch (error) {
-      const message = error.response?.data?.message || 'Password change failed';
-      toast.error(message);
-      return { success: false, error: message };
-    }
-  };
+    let result = {}
+    await putUserPasswordRequest({
+      body: { current_password, new_password },
+      onSuccess: (_) => toast.success('Password changed successfully!'),
+      onFailure: (error) => toast.error(error?.data?.message || 'Password change failed'),
+      setData: () => result = { success: true },
+      setError: (error) => result = { success: false, error: error }
+    });
+    return result;
+  }
+
 
   const value = {
     user,

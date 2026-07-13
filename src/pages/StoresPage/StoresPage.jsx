@@ -6,14 +6,20 @@ import StoreCard from '../../components/common/StoreCard';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { useAuth } from '../../contexts/AuthContext';
 import Announcements from '../../components/common/Announcements';
-import StoreTypeSelect from '../../components/search/StoreTypeSelect';
 import { getApprovedStoresRequest, getStoresTypesRequest } from '../../services/requests/stores';
+import { CustomSelect } from '../../components/ui/CustomSelect';
+import { StoreTypeSelect } from '../../components/ui/StoreTypeSelect';
 
 export default function StoresPage() {
+  const [storeTypes, setStoreTypes] = useState([]);
+  const [storeCategories, setStoreCategories] = useState([]);
+
+
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     search: '',
+    category: '',
     type: '',
     sort: 'newest'
   });
@@ -59,14 +65,13 @@ export default function StoresPage() {
     }
   };
 
-
   const handleFilterChange = (e) => {
     setFilters({ ...filters, [e.target.name]: e.target.value });
     setPagination({ ...pagination, currentPage: 1 });
   };
 
   const clearFilters = () => {
-    setFilters({ search: '', type: '', sort: 'newest' });
+    setFilters({ search: '', type: '', category: '', sort: 'newest' });
     setPagination({ ...pagination, currentPage: 1 });
   };
 
@@ -103,27 +108,26 @@ export default function StoresPage() {
           />
         </div>
 
-        <StoreTypeSelect
-          value={filters.type}
+        <CustomSelect
+          name="category"
+          value={filters.category}
           onChange={handleFilterChange}
           className="stores-select"
-          showCounts={true}
-          placeholder="All Types"
-        // categoryFilter="Restaurant"
+          data={storeCategories}
+          placeholder="Select Store Category"
+          optionLabel={(category) => category.name}
+          optionValue={(category) => category.id}
         />
-        {/* <select
+        <StoreTypeSelect
           name="type"
           value={filters.type}
           onChange={handleFilterChange}
           className="stores-select"
-        >
-          <option value="">All Types</option>
-          {storeTypes.filter((type) => type.store_count > 0).map((type) => (
-            <option key={type.store_type} value={type.store_type}>
-              {type.name} ({type.store_count})
-            </option>
-          ))}
-        </select> */}
+          showCounts={true}
+          placeholder="Select Store Type"
+          categoryFilter={filters.category}
+          setCategories={setStoreCategories }
+        />
 
         <select
           name="sort"

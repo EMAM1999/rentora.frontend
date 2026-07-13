@@ -6,10 +6,10 @@ import { FaLocationArrow, FaPlus, FaSearch, FaTimes, FaStore, FaFilter, FaRuler,
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import 'leaflet/dist/leaflet.css';
-import StoreTypeSelect from '../search/StoreTypeSelect';
 import { getApprovedStoresRequest, getStoresTypesRequest } from '../../services/requests/stores';
 import { getObjectStorage, setObjectStorage } from '../../utils/Storage';
 import { getLocation, getTodayName, isInRangeTime } from '../../utils/helpers';
+import { StoreTypeSelect } from '../ui/StoreTypeSelect';
 
 // Fix for default marker icons in Leaflet with React
 delete L.Icon.Default.prototype._getIconUrl;

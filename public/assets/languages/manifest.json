@@ -1,8 +1,16 @@
 {
     "files": [
+        "common",
+        "navbar",
+        "footer",
         "login",
         "register",
-        "common",
-        "footer"
+        "home",
+        "map",
+        "stores",
+        "services",
+        "dashboard",
+        "admin",
+        "profile"
     ]
 }
