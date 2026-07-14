@@ -101,11 +101,15 @@ export function AuthProvider({ children }) {
   }
 
 
+
+
   const value = {
     user,
     setUser,
+
     loading,
     isAuthenticated: !!user,
+    isAdmin: user?.role == "admin",
     register,
     login,
     logout,

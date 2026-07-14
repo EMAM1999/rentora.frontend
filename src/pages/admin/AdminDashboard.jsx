@@ -10,6 +10,7 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { getAllStoresRequest, getPendingStoresRequest, postNewAnnouncementRequest, putAnnouncementRequest, putStoreApproveRequest } from '../../services/requests/Admin';
 import { getAnnouncementsRequest } from '../../services/requests/Announcements';
 import { deleteStoreRequest, getStoresTypesRequest } from '../../services/requests/stores';
+import { DynamicIcon } from '../../components/ui/DynamicIcon';
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -123,9 +124,9 @@ export default function AdminDashboard() {
 
   return (
     <div className="admin-dashboard">
-      <div className="admin-header">
-        <h1 className="admin-title">Admin Dashboard</h1>
-        <p className="admin-subtitle">Manage stores, announcements, and platform settings</p>
+      <div className="dashboard-welcome">
+        <h1 className="dashboard-title">Admin Dashboard</h1>
+        <p className="dashboard-subtitle">Manage stores, announcements, and platform settings</p>
       </div>
 
       {/* Stats */}
@@ -334,7 +335,7 @@ export default function AdminDashboard() {
             <div className="admin-section-header">
               <h2>Announcements</h2>
               <button
-                className="admin-add-btn"
+                className="btn btn-primary"
                 onClick={() => {
                   setEditingAnnouncement(null);
                   setShowAnnouncementForm(true);
@@ -403,7 +404,7 @@ export default function AdminDashboard() {
             <div className="admin-section-header">
               <h2>Store Types</h2>
               {/* TODO: add action */}
-              <button className="admin-add-btn">
+              <button className="btn btn-primary">
                 <FaPlus /> New Type
               </button>
             </div>
@@ -411,7 +412,7 @@ export default function AdminDashboard() {
               {storeTypes.map((type) => (
                 <div key={type.id} className="admin-type-card">
                   <div className="admin-type-icon">
-                    {type.icon ? <i className={`fas ${type.icon}`} /> : '🏪'}
+                    {type.icon ? <DynamicIcon iconName={type.icon} /> : '🏪'}
                   </div>
                   <div className="admin-type-info">
                     <h4>{type.name}</h4>

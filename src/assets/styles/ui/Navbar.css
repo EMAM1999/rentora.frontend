@@ -453,8 +453,8 @@
 .navbar-mobile-content {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-top: 20px;
+  /* gap: 4px; */
+  /* padding-top: 20px; */
 }
 
 /* Close button inside mobile menu */
@@ -475,8 +475,8 @@
 .navbar-mobile-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 15px;
+  padding: 10px 12px;
   color: var(--gray-700);
   text-decoration: none;
   font-weight: 500;

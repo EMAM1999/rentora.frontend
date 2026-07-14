@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation, useMatch } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { FaMap, FaServer, FaServicestack } from 'react-icons/fa';
+import { FaGooglePlusSquare, FaMap, FaServer, FaServicestack } from 'react-icons/fa';
 import {
   FaStore,
   FaUser,
@@ -19,11 +19,12 @@ import {
 import logo from '../../assets/images/logo2.png';
 
 export function Navbar() {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
+
 
   const handleLogout = () => {
     logout();
@@ -104,6 +105,9 @@ export function Navbar() {
                   </button>
                   {openDropdown === 'profile' && (
                     <div className="navbar-dropdown-menu navbar-dropdown-menu-right">
+                      {isAdmin &&
+                        <AdminDashboardLink classNames="navbar-dropdown-item" onClick={() => setIsMenuOpen(false)} />
+                      }
                       <DashboardLink classNames="navbar-dropdown-item" onClick={() => setOpenDropdown(null)} />
                       <ProfileLink classNames="navbar-dropdown-item" onClick={() => setOpenDropdown(null)} />
                       <Seperator />
@@ -140,6 +144,20 @@ export function Navbar() {
 
       <div className={`navbar-mobile-menu ${isMenuOpen ? 'navbar-mobile-menu-open' : ''}`}>
         <div className="navbar-mobile-content">
+          {isAdmin &&
+            <AdminDashboardLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+          }
+          {isAuthenticated ? (
+            <>
+              <DashboardLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+              <ProfileLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+              <Seperator />
+            </>
+          ) : (
+            <>
+            </>
+          )}
+
           <MapLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
           <StoresLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
           <Seperator />
@@ -148,8 +166,6 @@ export function Navbar() {
               <ChatLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
               <AnalyticsLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
               <ServicesLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
-              <DashboardLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
-              <ProfileLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
               <Seperator />
               <LogoutLink classNames="navbar-mobile-logout" onClick={handleLogout} />
             </>
@@ -221,6 +237,15 @@ const AnalyticsLink = ({ classNames, onClick }) => {
       className={`${classNames} ${isActive('/analytics') ? 'navbar-link-active' : ''}`}
       onClick={onClick}>
       <FaChartLine /> Analytics
+    </Link>
+  </>
+}
+const AdminDashboardLink = ({ classNames, onClick }) => {
+  return <>
+    <Link to="/admin"
+      className={`${classNames} ${isActive('/admin') ? 'navbar-link-active' : ''}`}
+      onClick={onClick}>
+      <FaUser /> Admin Dashboard
     </Link>
   </>
 }

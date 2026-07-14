@@ -1,6 +1,6 @@
-.admin-dashboard {
+/* .admin-dashboard {
   padding: var(--spacing-8) 0;
-}
+} */
 
 .admin-header {
   margin-bottom: var(--spacing-8);
@@ -137,7 +137,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
-  padding: var(--spacing-2) var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-5);
   background: var(--primary-600);
   color: white;
   border: none;
@@ -579,6 +579,7 @@
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

@@ -6,16 +6,13 @@ export const DynamicIcon = ({ iconName, ...props }) => {
 
     useEffect(() => {
         const formattedName = formatIconName(iconName);
-        console.log(formattedName);
-
         setIconComponent(() => Icons[formattedName]);
     }, [iconName]);
 
     if (!IconComponent) {
-        console.warn(`Icon "${iconName}" not found`);
-        return <Icons.FaQuestion />;
+        return <Icons.FaStore />;
     }
-    return <IconComponent {...props} />;
+    return <IconComponent {...props} color="var(--primary-600)" />;
 };
 
 

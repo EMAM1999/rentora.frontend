@@ -1,6 +1,6 @@
-.dashboard {
+/* .dashboard {
   padding: var(--spacing-8) 0;
-}
+} */
 
 .dashboard-welcome {
   background: linear-gradient(135deg, var(--primary-600), var(--primary-800));
