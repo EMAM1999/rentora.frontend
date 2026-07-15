@@ -2,7 +2,7 @@
 .map-view {
   display: flex;
   flex-direction: column;
-  height: 1000px;
+  height: 100vh;
   background: #f5f7fa;
 }
 
@@ -179,7 +179,6 @@
 .map-container {
   flex: 1;
   position: relative;
-  max-height: 60%;
 }
 
 /* Custom Location Control - Visible on Map */
@@ -313,7 +312,8 @@
   margin: 4px 0;
 }
 
-.popup-phone, .popup-email{
+.popup-phone,
+.popup-email {
   font-size: 13px;
   color: #5a6a7a;
   margin: 4px 0;
@@ -726,6 +726,14 @@
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.leaflet-top {
+  z-index: 998 !important;
+}
+
+.leaflet-bottom {
+  z-index: 399 !important;
 }
 
 @keyframes pulse-dot {
