@@ -8,7 +8,8 @@ import {
     FaLinkedin, FaGlobe
 } from 'react-icons/fa';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
-import { getMyStoresRequest, getStoreAnalyticsRequest, getStoreRequest } from '../../services/requests/stores';
+import { getMyStoresRequest, getStoreRequest } from '../../services/requests/stores';
+import { getStoreAnalyticsRequest } from '../../services/requests/Admin';
 
 export default function AnalyticsPage() {
     const { storeId } = useParams();

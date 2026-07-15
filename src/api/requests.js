@@ -113,7 +113,6 @@ export const createPostRequest =
         .then((response) => {
           let data = action(response.data);
           ifSuccess(data);
-
           data = dataAction(data);
           setData(data);
           setIsLoading(false);

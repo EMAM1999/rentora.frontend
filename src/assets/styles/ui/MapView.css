@@ -179,7 +179,7 @@
 .map-container {
   flex: 1;
   position: relative;
-  min-height: 0;
+  max-height: 60%;
 }
 
 /* Custom Location Control - Visible on Map */

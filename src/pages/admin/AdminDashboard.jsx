@@ -7,10 +7,15 @@ import {
 } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
-import { getAllStoresRequest, getPendingStoresRequest, postNewAnnouncementRequest, putAnnouncementRequest, putStoreApproveRequest } from '../../services/requests/Admin';
+import { deleteStoreRequest, deleteStoreTypeRequest, getAllStoresRequest, getPendingStoresRequest, postNewAnnouncementRequest, postStoreTypeRequest, putAnnouncementRequest, putStoreApproveRequest } from '../../services/requests/Admin';
 import { getAnnouncementsRequest } from '../../services/requests/Announcements';
-import { deleteStoreRequest, getStoresTypesRequest } from '../../services/requests/stores';
 import { DynamicIcon } from '../../components/ui/DynamicIcon';
+import { StoreTypeCard } from './StoreTypeCard';
+import { AdminStatCard } from './AdminStatCard';
+import { CustomSelect } from '../../components/ui/CustomSelect';
+import { AnnouncementForm } from './AnnouncementForm';
+import { StoreTypeForm } from './StoreTypeForm';
+import { getStoresTypesRequest } from '../../services/requests/stores';
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -22,6 +27,9 @@ export default function AdminDashboard() {
   const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
   const [editingAnnouncement, setEditingAnnouncement] = useState(null);
   const [storeTypes, setStoreTypes] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [showTypeForm, setShowTypeForm] = useState(false);
+  const [editingType, setEditingType] = useState(null);
 
   useEffect(() => {
     fetchAdminData();
@@ -33,17 +41,17 @@ export default function AdminDashboard() {
       onFailure: (error) => toast.error('Failed to load Pending Stores data')
     });
     getAllStoresRequest({
-      // setIsLoading: setLoading,
       setData: (data) => setAllStores(data.stores || []),
     });
     getAnnouncementsRequest({
-      // setIsLoading: setLoading,
       setData: (data) => setAnnouncements(data.announcements || []),
       onFailure: (error) => toast.error('Failed to load Announcements data')
     });
     getStoresTypesRequest({
-      // setIsLoading: setLoading,
-      setData: (data) => setStoreTypes(data.types || []),
+      setData: (data) => {
+        setStoreTypes(data.types || []);
+        setCategories(data.categories || []);
+      }
     });
   };
 
@@ -69,12 +77,8 @@ export default function AdminDashboard() {
     deleteStoreRequest({
       id: storeId,
       onSuccess: (data) => {
-        toast.success('Store deleted successfully');
         fetchAdminData();
-      },
-      onFailure: (error) => {
-        toast.error('Failed to delete store');
-      },
+      }
     });
   };
 
@@ -120,10 +124,33 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleDeleteType = async (typeId) => {
+    if (!confirm('Are you sure you want to delete this store type?')) return;
+
+    deleteStoreTypeRequest({
+      id: typeId,
+      onSuccess: () => {
+        fetchAdminData();
+      }
+    });
+  };
+
+  const handleCreateType = async (data) => {
+    postStoreTypeRequest({
+      body: data,
+      onSuccess: (_) => {
+        setShowTypeForm(false);
+        setEditingType(null);
+        fetchAdminData();
+      }
+    });
+  };
+
   if (loading) return <LoadingSpinner />;
 
   return (
     <div className="admin-dashboard">
+      {/* ... existing JSX ... */}
       <div className="dashboard-welcome">
         <h1 className="dashboard-title">Admin Dashboard</h1>
         <p className="dashboard-subtitle">Manage stores, announcements, and platform settings</p>
@@ -131,42 +158,31 @@ export default function AdminDashboard() {
 
       {/* Stats */}
       <div className="admin-stats">
-        <div className="admin-stat-card">
-          <div className="admin-stat-icon admin-stat-icon-blue">
-            <FaStore />
-          </div>
-          <div>
-            <div className="admin-stat-value">{allStores.length}</div>
-            <div className="admin-stat-label">Total Stores</div>
-          </div>
-        </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-icon admin-stat-icon-yellow">
-            <FaClock />
-          </div>
-          <div>
-            <div className="admin-stat-value">{pendingStores.length}</div>
-            <div className="admin-stat-label">Pending Approval</div>
-          </div>
-        </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-icon admin-stat-icon-green">
-            <FaBullhorn />
-          </div>
-          <div>
-            <div className="admin-stat-value">{announcements.filter(a => a.is_active).length}</div>
-            <div className="admin-stat-label">Active Announcements</div>
-          </div>
-        </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-icon admin-stat-icon-purple">
-            <FaUsers />
-          </div>
-          <div>
-            <div className="admin-stat-value">{storeTypes.length}</div>
-            <div className="admin-stat-label">Store Types</div>
-          </div>
-        </div>
+        <AdminStatCard
+          color="#2563eb"
+          IconElement={FaStore}
+          value={allStores.length}
+          label={"Total Stores"}
+        />
+        <AdminStatCard
+          color="#f59e0b"
+          IconElement={FaClock}
+          value={pendingStores.length}
+          label={"Pending Approval"}
+        />
+        <AdminStatCard
+          color="#008f37"
+          IconElement={FaBullhorn}
+          value={announcements.filter(a => a.is_active).length}
+          label={"Active Announcements"}
+        />
+        <AdminStatCard
+          color="#7c3aed"
+          IconElement={FaUsers}
+          value={storeTypes.length}
+          label={"Store Types"}
+        />
+
       </div>
 
       {/* Tabs */}
@@ -403,23 +419,19 @@ export default function AdminDashboard() {
           <div className="admin-section">
             <div className="admin-section-header">
               <h2>Store Types</h2>
-              {/* TODO: add action */}
-              <button className="btn btn-primary">
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  setEditingType(null);
+                  setShowTypeForm(true);
+                }}
+              >
                 <FaPlus /> New Type
               </button>
             </div>
             <div className="admin-types-grid">
-              {storeTypes.map((type) => (
-                <div key={type.id} className="admin-type-card">
-                  <div className="admin-type-icon">
-                    {type.icon ? <DynamicIcon iconName={type.icon} /> : '🏪'}
-                  </div>
-                  <div className="admin-type-info">
-                    <h4>{type.name}</h4>
-                    <p>{type.category_name || 'Uncategorized'}</p>
-                    <span className="admin-type-count">{type.store_count || 0} stores</span>
-                  </div>
-                </div>
+              {storeTypes.sort((t1, t2) => t1.name > t2.name ? 1 : -1).map((type) => (
+                <StoreTypeCard type={type} onDelete={handleDeleteType} />
               ))}
             </div>
           </div>
@@ -447,179 +459,29 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* Store Type Form Modal */}
+      {showTypeForm && (
+        <div className="admin-modal-overlay" onClick={() => setShowTypeForm(false)}>
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal-header">
+              <h2>{editingType ? 'Edit' : 'Create'} Store Type</h2>
+              <button
+                className="admin-modal-close"
+                onClick={() => setShowTypeForm(false)}
+              >
+                <FaTimes />
+              </button>
+            </div>
+            <StoreTypeForm
+              initialData={editingType}
+              onSubmit={handleCreateType}
+              categories={categories}
+              onCancel={() => setShowTypeForm(false)}
+            />
+          </div>
+        </div>
+      )}
     </div>
-  );
-}
-
-// Announcement Form Component
-function AnnouncementForm({ initialData, onSubmit, onCancel }) {
-  const [formData, setFormData] = useState({
-    title: initialData?.title || '',
-    content: initialData?.content || '',
-    type: initialData?.type || 'announcement',
-    image_url: initialData?.image_url || '',
-    link_url: initialData?.link_url || '',
-    target_audience: initialData?.target_audience || 'all',
-    is_featured: initialData?.is_featured || false,
-    start_date: initialData?.start_date || '',
-    end_date: initialData?.end_date || '',
-    display_order: initialData?.display_order || 0,
-    is_active: initialData?.is_active !== undefined ? initialData.is_active : true
-  });
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData({
-      ...formData,
-      [name]: type === 'checkbox' ? checked : value
-    });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    await onSubmit(formData);
-    setSubmitting(false);
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="admin-form">
-      <div className="form-group">
-        <label>Title *</label>
-        <input
-          type="text"
-          name="title"
-          value={formData.title}
-          onChange={handleChange}
-          required
-        />
-      </div>
-
-      <div className="form-group">
-        <label>Content *</label>
-        <textarea
-          name="content"
-          value={formData.content}
-          onChange={handleChange}
-          rows="4"
-          required
-        />
-      </div>
-
-      <div className="form-row">
-        <div className="form-group">
-          <label>Type</label>
-          <select
-            name="type"
-            value={formData.type}
-            onChange={handleChange}
-          >
-            <option value="announcement">Announcement</option>
-            <option value="ad">Ad</option>
-            <option value="promotion">Promotion</option>
-            <option value="alert">Alert</option>
-          </select>
-        </div>
-        <div className="form-group">
-          <label>Target Audience</label>
-          <select
-            name="target_audience"
-            value={formData.target_audience}
-            onChange={handleChange}
-          >
-            <option value="all">All Users</option>
-            <option value="guests">Guests Only</option>
-            <option value="registered">Registered Users Only</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="form-row">
-        <div className="form-group">
-          <label>Image URL</label>
-          <input
-            type="url"
-            name="image_url"
-            value={formData.image_url}
-            onChange={handleChange}
-            placeholder="https://example.com/image.jpg"
-          />
-        </div>
-        <div className="form-group">
-          <label>Link URL</label>
-          <input
-            type="url"
-            name="link_url"
-            value={formData.link_url}
-            onChange={handleChange}
-            placeholder="https://example.com"
-          />
-        </div>
-      </div>
-
-      <div className="form-row">
-        <div className="form-group">
-          <label>Start Date</label>
-          <input
-            type="datetime-local"
-            name="start_date"
-            value={formData.start_date}
-            onChange={handleChange}
-          />
-        </div>
-        <div className="form-group">
-          <label>End Date</label>
-          <input
-            type="datetime-local"
-            name="end_date"
-            value={formData.end_date}
-            onChange={handleChange}
-          />
-        </div>
-      </div>
-
-      <div className="form-row">
-        <div className="form-group">
-          <label>Display Order</label>
-          <input
-            type="number"
-            name="display_order"
-            value={formData.display_order}
-            onChange={handleChange}
-            min="0"
-          />
-        </div>
-        <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <input
-              type="checkbox"
-              name="is_featured"
-              checked={formData.is_featured}
-              onChange={handleChange}
-            />
-            Featured
-          </label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <input
-              type="checkbox"
-              name="is_active"
-              checked={formData.is_active}
-              onChange={handleChange}
-            />
-            Active
-          </label>
-        </div>
-      </div>
-
-      <div className="form-actions">
-        <button type="button" onClick={onCancel} className="btn btn-secondary">
-          Cancel
-        </button>
-        <button type="submit" disabled={submitting} className="btn btn-primary">
-          {submitting ? 'Saving...' : initialData ? 'Update' : 'Create'}
-        </button>
-      </div>
-    </form>
   );
 }

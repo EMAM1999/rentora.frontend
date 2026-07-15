@@ -35,11 +35,3 @@ export const postReviewRequest = createPostRequest({
     ifSuccess: (_) => toast.success('Review submitted successfully!'),
     ifFailure: (error) => toast.error(error?.data?.message || 'Failed to submit review')
 });
-
-// Admin Management
-export const getStoreAnalyticsRequest = createGetRequest({ endPoint: "/admin/analytics/:id" });
-export const deleteStoreRequest = createDeleteRequest({
-    endPoint: "/admin/stores/:id",
-    ifSuccess: (_) => toast.success('Store deleted successfully'),
-    ifFailure: (error) => toast.error(error?.data?.message || 'Failed to delete store')
-});
