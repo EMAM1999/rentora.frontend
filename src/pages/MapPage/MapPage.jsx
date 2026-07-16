@@ -12,7 +12,7 @@ export default function MapPage() {
 
     return (
         <div className="map-page">
-            <div className="map-page-header">
+            {/* <div className="map-page-header">
                 <button
                     className="map-page-back"
                     onClick={() => navigate(-1)}
@@ -25,7 +25,7 @@ export default function MapPage() {
                         Browse stores near you or click on the map to add a new store
                     </p>
                 </div>
-            </div>
+            </div> */}
 
             <MapView onStoreSelect={handleStoreSelect} />
         </div>

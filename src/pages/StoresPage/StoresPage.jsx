@@ -1,26 +1,22 @@
+// pages/StoresPage.jsx
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { FaSearch, FaPlus } from 'react-icons/fa';
+import { Link, Navigate } from 'react-router-dom';
+import { FaPlus } from 'react-icons/fa';
 import api from '../../services/xapi';
 import StoreCard from '../../components/common/StoreCard';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { useAuth } from '../../contexts/AuthContext';
 import Announcements from '../../components/common/Announcements';
-import { getApprovedStoresRequest, getStoresTypesRequest } from '../../services/requests/stores';
-import { CustomSelect } from '../../components/ui/CustomSelect';
-import { StoreTypeSelect } from '../../components/ui/StoreTypeSelect';
+import { getApprovedStoresRequest } from '../../services/requests/stores';
+import SearchStores from '../../components/ui/SearchStores';
 
 export default function StoresPage() {
-  const [storeTypes, setStoreTypes] = useState([]);
-  const [storeCategories, setStoreCategories] = useState([]);
-
-
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     search: '',
-    category: '',
-    type: '',
+    category_id: '',
+    type_id: '',
     sort: 'newest'
   });
   const [pagination, setPagination] = useState({
@@ -30,22 +26,23 @@ export default function StoresPage() {
   });
   const { isAuthenticated } = useAuth();
 
-  useEffect(() => {
-    fetchStores();
-  }, [filters, pagination.currentPage]);
-
-  const fetchStores = async () => {
+  const fetchStores = async (searchParams = filters) => {
     try {
-      // setLoading(true);
+      setLoading(true);
       const params = new URLSearchParams();
-      if (filters.search) params.append('search', filters.search);
-      if (filters.type) params.append('type', filters.type);
-      if (filters.sort) params.append('sort', filters.sort);
+      if (searchParams.search) params.append('search', searchParams.search);
+      if (searchParams.type_id) params.append('type_id', searchParams.type_id);
+      if (searchParams.category_id) params.append('category_id', searchParams.category_id);
+      if (searchParams.sort) params.append('sort', searchParams.sort);
+      if (searchParams.lat && searchParams.lng) {
+        params.append('lat', searchParams.lat);
+        params.append('lng', searchParams.lng);
+      }
       params.append('limit', 12);
       params.append('page', pagination.currentPage);
 
       getApprovedStoresRequest({
-        params,
+        body: params,
         setIsLoading: setLoading,
         onSuccess: (data) => {
           setStores(data.stores || []);
@@ -55,25 +52,25 @@ export default function StoresPage() {
             totalItems: data.pagination?.totalItems || 0
           });
         }
-      })
-      // const response = await api.get(`/stores?${params}`);
-      // setStores(response.data.stores || []);
+      });
     } catch (error) {
       console.error('Failed to fetch stores:', error);
     } finally {
-      // setLoading(false);
+      setLoading(false);
     }
   };
 
-  const handleFilterChange = (e) => {
-    setFilters({ ...filters, [e.target.name]: e.target.value });
+  const handleSearch = (searchParams) => {
+    setFilters(searchParams);
     setPagination({ ...pagination, currentPage: 1 });
+    fetchStores(searchParams);
   };
 
-  const clearFilters = () => {
-    setFilters({ search: '', type: '', category: '', sort: 'newest' });
-    setPagination({ ...pagination, currentPage: 1 });
-  };
+
+  // Initial load
+  useEffect(() => {
+    fetchStores(filters);
+  }, [pagination.currentPage]);
 
   return (
     <div className="stores-page">
@@ -95,52 +92,24 @@ export default function StoresPage() {
         )}
       </div>
 
-      <div className="stores-filters">
-        <div className="stores-search-wrapper">
-          <FaSearch className="stores-search-icon" />
-          <input
-            type="text"
-            name="search"
-            value={filters.search}
-            onChange={handleFilterChange}
-            placeholder="Search stores..."
-            className="stores-search-input"
-          />
-        </div>
-
-        <CustomSelect
-          name="category"
-          value={filters.category}
-          onChange={handleFilterChange}
-          className="stores-select"
-          data={storeCategories}
-          placeholder="Select Store Category"
-          optionLabel={(category) => category.name}
-          optionValue={(category) => category.id}
-        />
-        <StoreTypeSelect
-          name="type"
-          value={filters.type}
-          onChange={handleFilterChange}
-          className="stores-select"
-          showCounts={true}
-          placeholder="Select Store Type"
-          categoryFilter={filters.category}
-          setCategories={setStoreCategories }
-        />
-
-        <select
-          name="sort"
-          value={filters.sort}
-          onChange={handleFilterChange}
-          className="stores-select"
-        >
-          <option value="newest">Newest First</option>
-          <option value="rating">Highest Rated</option>
-          <option value="views">Most Viewed</option>
-          <option value="oldest">Oldest First</option>
-        </select>
-      </div>
+      <SearchStores
+        filters={{
+          limit: 12,
+          page: pagination.currentPage
+        }}
+        onLoading={setLoading}
+        onSearch={(data) => setStores(data.stores)}
+        onAdd={() => {
+          // Navigate('/create-store')
+        }}
+        enableCategoryFilter={true}
+        enableTypeFilter={true}
+        enableOrderFilter={true}
+        enableAdding={false}
+        enableDistanceFilter={true}
+        placeholder="Search stores..."
+        createStoreLink="/create-store"
+      />
 
       {loading ? (
         <LoadingSpinner />
@@ -178,7 +147,11 @@ export default function StoresPage() {
         <div className="stores-empty">
           <div className="stores-empty-icon">🔍</div>
           <p className="stores-empty-text">No stores found matching your criteria</p>
-          <button onClick={clearFilters} className="stores-empty-btn">
+          <button onClick={() => {
+            setFilters({ search: '', type: '', category: '', sort: 'newest' });
+            setPagination({ ...pagination, currentPage: 1 });
+            fetchStores({ search: '', type: '', category: '', sort: 'newest' });
+          }} className="stores-empty-btn">
             Clear filters
           </button>
         </div>

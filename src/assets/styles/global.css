@@ -11,6 +11,7 @@
 @import './ui/Footer.css';
 @import './ui/WeekTimeCards.css';
 @import './ui/IconPicker.css';
+@import './ui/SearchStores.css';
 
 @import './pages/AdminDashboard.css';
 @import './pages/LoginPage.css';

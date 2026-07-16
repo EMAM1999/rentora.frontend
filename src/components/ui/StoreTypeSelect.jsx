@@ -11,6 +11,9 @@ export function StoreTypeSelect({
     categoryFilter = null,
     showCounts = false,
     placeholder = "All Types",
+    isClearable = true,
+    isRequired = false,
+
     setCategories = () => { },
     setTypes = () => { },
     ...params
@@ -85,13 +88,16 @@ export function StoreTypeSelect({
                 value={value}
                 onChange={onChange}
                 className={className}
+                required={isRequired}
                 disabled={loading}
             >
-                <option value="">{placeholder}</option>
+                {isClearable &&
+                    <option key="store_selector_all" value="">{placeholder}</option>
+                }
                 {filteredTypes.map((type) => (
                     <option key={type.id || type.store_type} value={type.id || type.store_type}>
-                        {type.name}
-                        {showCounts && type.store_count > 0 && ` (${type.store_count})`}
+                        {" » "} {type.name}
+                        {showCounts && type.store_count > 0 && ` (${"type.store_count"})`}
                     </option>
                 ))}
             </select>
@@ -108,9 +114,13 @@ export function StoreTypeSelect({
             onChange={onChange}
             className={className}
             disabled={loading}
+            required={isRequired}
+
             {...params}
         >
-            <option key="All types" value="">{placeholder}</option>
+            {isClearable &&
+                <option key="store_selector_all" value="">{placeholder}</option>
+            }
             {groupedData.map(category => (
                 <>
                     <optgroup key={category.id} label={`${category.icon} ${category.name}`}>

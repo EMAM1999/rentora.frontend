@@ -172,7 +172,7 @@ export default function ProfilePage() {
 
   return (
     <div className="profile">
-      <h1 className="profile-title">Profile Settings</h1>
+      {/* <h1 className="profile-title">Profile Settings</h1> */}
 
       <div className="profile-grid">
         <div className="profile-card">

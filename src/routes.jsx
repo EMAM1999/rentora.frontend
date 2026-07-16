@@ -37,12 +37,15 @@ export function AppRoutes() {
         <Route element={<LayoutWithNavbar />}>
           <Route path="/login" element={<AuthPage tab='login' />} />
           <Route path="/register" element={<AuthPage tab='register' />} />
+          <Route path="/map" element={<MapPage />} />
+        </Route>
+
+        <Route element={<LayoutWithNavbarAndFooter />}>
           {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
           <Route path="/stores" element={<StoresPage />} />
           <Route path="/stores/:id" element={<StoreDetailPage />} />
           <Route path="/services" element={<ServicesPage />} />
-          <Route path="/map" element={<MapPage />} />
 
           {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
@@ -65,7 +68,17 @@ export function AppRoutes() {
 
 // Helper component for layout structure
 function LayoutWithNavbar() {
-
+  return (
+    <div>
+      <Navbar />
+      <Layout>
+        <Outlet />
+      </Layout>
+    </div>
+  );
+}
+// Helper component for layout structure
+function LayoutWithNavbarAndFooter() {
   return (
     <div>
       <Navbar />

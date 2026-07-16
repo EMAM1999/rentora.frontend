@@ -10,6 +10,7 @@ import { getApprovedStoresRequest, getStoresTypesRequest } from '../../services/
 import { getObjectStorage, setObjectStorage } from '../../utils/Storage';
 import { getLocation, getTodayName, isInRangeTime } from '../../utils/helpers';
 import { StoreTypeSelect } from '../ui/StoreTypeSelect';
+import SearchStores from '../ui/SearchStores';
 
 // Fix for default marker icons in Leaflet with React
 delete L.Icon.Default.prototype._getIconUrl;
@@ -155,93 +156,6 @@ const LocationControl = ({ setCenter, setUserLocation, userLocation }) => {
   return null;
 };
 
-// Component for distance slider control on the map
-const DistanceSliderControl = ({ distance, setDistance, userLocation, fetchStores }) => {
-  const map = useMap();
-
-  const handleDistanceChange = (e) => {
-    const newDistance = parseInt(e.target.value);
-    setDistance(newDistance);
-    // if (userLocation) {
-    //   fetchStores();
-    // }
-  };
-
-  useEffect(() => {
-    if (!map) return;
-
-    // Create custom control for distance slider
-    const DistanceControl = L.Control.extend({
-      onAdd: function () {
-        const div = L.DomUtil.create('div', 'custom-distance-control leaflet-bar leaflet-control');
-
-        // Create the control HTML with native HTML slider
-        div.innerHTML = `
-          <div class="distance-control-content">
-            <div class="distance-label">DISTANCE</div>
-            
-            <div class="distance-value-display">
-              <span class="distance-number">${distance}</span>
-              <span class="distance-unit">Km</span>
-            </div>
-            
-            <div class="slider-wrapper-vertical">
-              <input 
-                type="range" 
-                min="1" 
-                max="50" 
-                value="${distance}"
-                class="distance-slider-html"
-                orient="vertical"
-              />
-            </div>
-            
-                      
-            <div class="distance-status">
-              ${userLocation ? '<span class="status-active">● Active</span>' : '<span class="status-inactive">○ Location off</span>'}
-            </div>
-          </div>
-        `;
-
-        // Get the slider element
-        const slider = div.querySelector('.distance-slider-html');
-
-        // Update function
-        const updateSlider = (e) => {
-
-          const val = parseInt(e.target.value);
-
-          // Update the displayed value
-          const numberDisplay = div.querySelector('.distance-number');
-          if (numberDisplay) numberDisplay.textContent = val;
-
-          // Call the handler
-          handleDistanceChange(e);
-        };
-
-        // Add event listeners
-        // slider.addEventListener('input', updateSlider);
-        slider.addEventListener('click', updateSlider);
-
-        // Prevent map interactions
-        L.DomEvent.disableClickPropagation(div);
-        L.DomEvent.disableScrollPropagation(div);
-
-        return div;
-      }
-    });
-
-    const control = new DistanceControl({ position: 'topleft' });
-    control.addTo(map);
-
-    return () => {
-      map.removeControl(control);
-    };
-  }, [map, distance, userLocation]);
-
-  return null;
-};
-
 // Main MapView Component
 export function MapView({ onStoreSelect, selectedStoreId }) {
   const { user } = useAuth();
@@ -256,7 +170,6 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
   const [filterRadius, setFilterRadius] = useState(10);
   const [filterType, setFilterType] = useState('');
   const [storeTypes, setStoreTypes] = useState([]);
-  const [distance, setDistance] = useState(10);
 
   const mapRef = useRef();
 
@@ -296,7 +209,7 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
     // }
 
     getApprovedStoresRequest({
-      params,
+      body: params,
       setIsLoading: setLoading,
       onSuccess: (data) => {
         setStores(data.stores || []);
@@ -372,99 +285,6 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
 
   return (
     <div className="map-view">
-      {/* Top Filters Bar - Clean and Organized */}
-      <div className="map-filters-bar">
-        <div className="filters-container">
-          {/* Store Type Filter */}
-          <div className="filter-item">
-            <label className="filter-label">
-              <FaStore className="filter-icon" />
-              Store Type
-            </label>
-            <StoreTypeSelect
-              onChange={(e) => {
-                setFilterType(e.target.value);
-                if (userLocation) {
-                  fetchStores();
-                }
-              }}
-              value={filterType}
-              className='filter-select'
-              key="store_type"
-              placeholder='All Types'
-              showCounts={true}
-            />
-          </div>
-
-          {/* Distance Filter */}
-          <div className="filter-item">
-            <label className="filter-label">
-              <FaRuler className="filter-icon" />
-              Distance
-            </label>
-            {userLocation ? (
-              <select
-                value={filterRadius}
-                onChange={(e) => {
-                  const newRadius = parseInt(e.target.value);
-                  setFilterRadius(newRadius);
-                  fetchStores();
-                }}
-                className="filter-select"
-              >
-                <option value="1">1 km</option>
-                <option value="3">3 km</option>
-                <option value="5">5 km</option>
-                <option value="10">10 km</option>
-                <option value="20">20 km</option>
-                <option value="30">30 km</option>
-                <option value="50">50 km</option>
-              </select>
-            ) : (
-              <div className="filter-placeholder">
-                <FaLocationArrow className="placeholder-icon" />
-                <span>Enable location</span>
-              </div>
-            )}
-          </div>
-
-          {/* Results Count */}
-          <div className="filter-item results-count">
-            <span className="count-number">{stores.length}</span>
-            <span className="count-label">stores found</span>
-            {userLocation && (
-              <span className="count-radius">within {filterRadius}km</span>
-            )}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="filter-actions">
-            <button
-              className="btn-clear-filters"
-              onClick={applyFilters}
-            >
-              Apply Filter
-            </button>
-            <button
-              className="btn-clear-filters"
-              onClick={(e) => {
-                clearFilters(); fetchStores();
-              }}
-            >
-              Clear All
-            </button>
-            {user && (
-              <button
-                className="btn-add-store"
-                onClick={() => setShowStoreForm(true)}
-              >
-                <FaPlus /> Add Store
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
       {/* Map Container */}
       <div className="map-container">
         <MapContainer
@@ -487,16 +307,7 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
             setUserLocation={handleUserLocation}
             userLocation={userLocation}
           />
-          {/* Location radius filter Control - Now visible on the map */}
-          {userLocation &&
-            <DistanceSliderControl
-              distance={filterRadius}
-              setDistance={setFilterRadius}
-              userLocation={userLocation}
-              fetchStores={fetchStores}
-            />
-          }
-
+        
           {/* User Location Marker */}
           {(userLocation ?? getObjectStorage('current_location')) && (
             <Marker
@@ -581,6 +392,37 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
             />
           )}
         </MapContainer>
+      </div>
+
+      {/* Top Filters Bar - Clean and Organized */}
+      <div className="map-filters-floating">
+        <div className="map-filters-content">
+          <SearchStores
+            onLoading={setLoading}
+            onSearch={(data) => setStores(data.stores)}
+            onAdd={() => {
+              setShowStoreForm(true)
+              // Navigate('/create-store')
+            }}
+            enableCategoryFilter={true}
+            enableTypeFilter={true}
+            enableOrderFilter={false}
+            enableAdding={showAddMarker}
+            enableDistanceFilter={true}
+            placeholder="Search stores..."
+            createStoreLink="/create-store"
+          />
+          {/* Toggle button for mobile */}
+          <button
+            className="map-filters-toggle"
+            onClick={() => {
+              const content = document.querySelector('.map-filters-content');
+              content.classList.toggle('expanded');
+            }}
+          >
+            <FaSearch />
+          </button>
+        </div>
       </div>
 
       {/* Add Store Modal */}

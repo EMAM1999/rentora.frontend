@@ -1,8 +1,311 @@
+/* Floating Filter Bar */
+.map-filters-floating {
+  position: fixed;
+  z-index: 1000;
+  transition: all 0.3s ease;
+}
+
+/* Desktop: Top-Right */
+@media (min-width: 769px) {
+  .map-filters-floating {
+    top: 80px;
+    right: 20px;
+    max-width: 400px;
+    width: 100%;
+  }
+
+  .map-filters-floating .map-filters-content {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .map-filters-toggle {
+    display: none !important;
+  }
+
+  .map-filters-content .search-stores-form {
+    background: transparent;
+    padding: 0;
+  }
+
+  .map-filters-content .search-stores-input-wrapper {
+    background: #f5f7fa;
+  }
+
+  .map-filters-content .search-stores-filters {
+    /* display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem; */
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.5rem;
+  }
+
+  .map-filters-content .search-stores-select {
+    min-width: 120px;
+    background: #f5f7fa;
+  }
+
+  .map-filters-content .search-stores-submit,
+  .map-filters-content .search-stores-create-btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  /* Compact view for map */
+  .map-filters-content .search-stores-form {
+    grid-template-columns: 1fr;
+  }
+
+  .map-filters-content .search-stores-actions {
+    grid-template-columns: auto auto;
+  }
+}
+
+/* Mobile: Bottom */
+@media (max-width: 768px) {
+  .map-filters-floating {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 16px 20px;
+    background: linear-gradient(to top, rgba(255, 255, 255, 0.98), rgba(255, 255, 255));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .map-filters-content {
+    position: relative;
+  }
+
+  /* Collapsed state */
+  .map-filters-content:not(.expanded) .search-stores-form {
+    display: none;
+  }
+
+  .map-filters-content:not(.expanded) .search-stores-filters {
+    display: none;
+  }
+
+  .map-filters-content:not(.expanded) .search-stores-submit {
+    display: none;
+  }
+
+  .map-filters-content:not(.expanded) .search-stores-create-btn {
+    display: none;
+  }
+
+  .map-filters-content:not(.expanded) .search-stores-actions {
+    display: none;
+  }
+
+  /* Expanded state */
+  .map-filters-content.expanded .search-stores-form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 0;
+    background: transparent;
+  }
+
+  .map-filters-content.expanded .search-stores-filters {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.5rem;
+  }
+
+  .map-filters-content.expanded .search-stores-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .map-filters-content.expanded .search-stores-submit {
+    display: block;
+  }
+
+  .map-filters-content.expanded .search-stores-create-btn {
+    display: flex;
+  }
+
+  .map-filters-content.expanded .search-stores-input-wrapper {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+  }
+
+  .map-filters-content.expanded .search-stores-select {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 0.7rem 2rem 0.7rem 0.75rem;
+  }
+
+  .map-filters-content.expanded .search-stores-submit {
+    padding: 0.7rem;
+    border-radius: 8px;
+    width: 100%;
+  }
+
+  .map-filters-content.expanded .search-stores-create-btn {
+    padding: 0.7rem;
+    border-radius: 8px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Toggle button */
+  .map-filters-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    min-height: 48px;
+    max-width: 48px;
+    max-height: 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #1976d2;
+    color: white;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(25, 118, 210, 0.4);
+    transition: all 0.3s ease;
+    margin: 0 auto;
+  }
+
+  .map-filters-toggle:active {
+    transform: scale(0.95);
+  }
+
+  .map-filters-content.expanded .map-filters-toggle {
+    background: #dc3545;
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+  }
+
+  .map-filters-content.expanded .map-filters-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  .map-filters-toggle svg {
+    transition: transform 0.3s ease;
+  }
+
+  /* Show search input as floating button when collapsed */
+  .map-filters-content:not(.expanded) .search-stores-input-wrapper {
+    display: none;
+  }
+
+  .map-filters-content:not(.expanded) .search-stores-icon {
+    display: none;
+  }
+
+  /* Quick action buttons when collapsed */
+  .map-filters-content:not(.expanded) {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .map-filters-content:not(.expanded) .search-stores-create-btn {
+    display: flex;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+    align-items: center;
+    background: #28a745;
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+  }
+
+  .map-filters-content:not(.expanded) .search-stores-create-btn span {
+    display: none;
+  }
+
+  .map-filters-content:not(.expanded) .search-stores-create-btn svg {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .map-filters-content:not(.expanded) .search-stores-location-wrapper {
+    display: none;
+  }
+}
+
+/* Adjust map container for mobile */
+@media (max-width: 768px) {
+  .map-container {
+    height: calc(100vh - 80px) !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .map-container {
+    height: 100vh !important;
+  }
+}
+
+/* Animation for expanding/collapsing */
+.map-filters-content .search-stores-form,
+.map-filters-content .search-stores-filters,
+.map-filters-content .search-stores-actions,
+.map-filters-content .search-stores-submit,
+.map-filters-content .search-stores-create-btn {
+  transition: all 0.3s ease;
+}
+
+.map-filters-content.expanded .search-stores-form {
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Extra small devices */
+@media (max-width: 480px) {
+  .map-filters-floating {
+    padding: 8px 12px 16px;
+  }
+
+  .map-filters-toggle {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+  }
+
+  .map-filters-content:not(.expanded) .search-stores-create-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .map-filters-content.expanded .search-stores-actions {
+    grid-template-columns: auto auto;
+  }
+}
+
 /* Map View Layout */
 .map-view {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: calc(100vh - 128px);
   background: #f5f7fa;
 }
 
@@ -12,7 +315,7 @@
   padding: 12px 24px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   z-index: 50;
-  border-bottom: 1px solid #e8ecf1;
+  border: 1px solid #e8ecf1;
   flex-shrink: 0;
 }
 
@@ -25,66 +328,6 @@
   margin: 0 auto;
 }
 
-/* Individual Filter Items */
-.filter-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 140px;
-}
-
-.filter-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #5a6a7a;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.filter-icon {
-  font-size: 13px;
-  color: #1976d2;
-}
-
-.filter-select {
-  padding: 8px 12px;
-  border: 1px solid #d0d7e2;
-  border-radius: 8px;
-  font-size: 14px;
-  background: white;
-  color: #1a2634;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 150px;
-  font-weight: 500;
-}
-
-.filter-select:hover {
-  border-color: #1976d2;
-  background: #f8faff;
-}
-
-.filter-select:focus {
-  outline: none;
-  border-color: #1976d2;
-  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
-}
-
-.filter-placeholder {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: #f8f9fa;
-  border: 1px dashed #d0d7e2;
-  border-radius: 8px;
-  font-size: 13px;
-  color: #8a9aaa;
-  min-width: 150px;
-}
 
 .placeholder-icon {
   color: #1976d2;

@@ -1,0 +1,367 @@
+/* components/common/SearchStores.css */
+
+.search-stores {
+    width: 100%;
+}
+
+.search-stores-header {
+    margin-bottom: 1rem;
+}
+
+.search-stores-form {
+    display: grid;
+    /* grid-template-columns: 0.5fr 1fr auto; */
+    gap: 0.75rem;
+    align-items: center;
+    background: var(--bg-secondary, #f8f9fa);
+    padding: 0.75rem;
+    border-radius: 8px;
+}
+
+.search-stores-input-wrapper {
+    display: flex;
+    align-items: center;
+    background: var(--bg-primary, white);
+    border-radius: 6px;
+    padding: 0 0.75rem;
+    min-width: 0;
+}
+
+.search-stores-icon {
+    color: var(--text-secondary, #6c757d);
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+}
+
+.search-stores-input {
+    width: 100%;
+    padding: 0.6rem 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 0.95rem;
+    color: var(--text-primary, #212529);
+}
+
+
+
+.search-stores-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.search-stores-select {
+    width: 100%;
+    padding: 0.6rem 2rem 0.6rem 0.75rem;
+    border: 1px solid var(--border-color, #dee2e6);
+    border-radius: 6px;
+    background: var(--bg-primary, white);
+    color: var(--text-primary, #212529);
+    font-size: 0.9rem;
+    cursor: pointer;
+    outline: none;
+    min-width: 0;
+}
+
+.search-stores-select:focus {
+    border-color: var(--primary-color, #007bff);
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.search-stores-actions {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.search-stores-location-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.search-stores-location-btn {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border-color, #dee2e6);
+    border-radius: 6px;
+    background: var(--bg-primary, white);
+    color: var(--text-secondary, #6c757d);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.search-stores-location-btn:hover:not(:disabled) {
+    background: var(--bg-hover, #f1f3f5);
+}
+
+.search-stores-location-btn.active {
+    border-color: var(--primary-color, #007bff);
+    color: var(--primary-color, #007bff);
+}
+
+.search-stores-location-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.spinning {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.search-stores-location-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 10px;
+    height: 10px;
+    background: #28a745;
+    border-radius: 50%;
+    border: 2px solid var(--bg-primary, white);
+}
+
+.search-stores-location-clear {
+    padding: 0.6rem 0.5rem;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary, #6c757d);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.search-stores-location-clear:hover {
+    color: var(--text-danger, #dc3545);
+}
+
+.search-stores-submit {
+    justify-content: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary-color, #007bff);
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.search-stores-submit:hover {
+    background: var(--primary-color-dark, #0056b3);
+}
+
+.search-stores-create-btn {
+    justify-content: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.25rem;
+    border: none;
+    border-radius: 6px;
+    background: var(--success-color, #28a745);
+    color: white;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.search-stores-create-btn:hover {
+    background: var(--success-color-dark, #1e7e34);
+}
+
+.search-stores-error {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    margin-top: 0.5rem;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 6px;
+    color: #721c24;
+    font-size: 0.9rem;
+}
+
+.search-stores-error button {
+    background: none;
+    border: none;
+    color: #721c24;
+    cursor: pointer;
+    padding: 0 0.25rem;
+}
+
+.search-stores-location-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    margin-top: 0.5rem;
+    background: var(--bg-secondary, #f8f9fa);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: var(--text-secondary, #6c757d);
+}
+
+.search-stores-location-clear-text {
+    background: none;
+    border: none;
+    color: var(--primary-color, #007bff);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.search-stores-location-clear-text:hover {
+    text-decoration: underline;
+}
+
+
+/* Individual Filter Items */
+.filter-item {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 140px;
+}
+
+.filter-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #5a6a7a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.filter-icon {
+    font-size: 13px;
+    color: #1976d2;
+}
+
+.filter-select {
+    padding: 8px 12px;
+    border: 1px solid #d0d7e2;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    color: #1a2634;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 150px;
+    font-weight: 500;
+}
+
+.filter-select:hover {
+    border-color: #1976d2;
+    background: #f8faff;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: #1976d2;
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+}
+
+.filter-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #f8f9fa;
+    border: 1px dashed #d0d7e2;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #8a9aaa;
+    min-width: 150px;
+}
+
+/* Responsive Styles */
+@media (max-width: 1200px) {
+    .search-stores-form {
+        /* grid-template-columns: 1fr 1fr auto; */
+        gap: 0.75rem;
+    }
+
+    .search-stores-filters {
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    }
+
+    .search-stores-actions {
+        /* grid-template-columns: 1fr 1fr; */
+    }
+
+    .search-stores-submit,
+    .search-stores-create-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .search-stores-form {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    .search-stores-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .search-stores-actions {
+        grid-template-columns: auto auto;
+    }
+
+    .search-stores-location-wrapper {
+        justify-content: flex-start;
+    }
+}
+
+/* Optional: If you want more compact layout for map view */
+.map-search-stores .search-stores-form {
+    grid-template-columns: 1fr 1fr auto;
+}
+
+.map-search-stores .search-stores-filters {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.map-search-stores .search-stores-actions {
+    grid-template-columns: auto auto;
+}
+
+@media (max-width: 1200px) {
+    .map-search-stores .search-stores-form {
+        grid-template-columns: 1fr 1fr auto;
+    }
+
+    .map-search-stores .search-stores-actions {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .map-search-stores .search-stores-actions {
+        grid-template-columns: 1fr;
+    }
+}

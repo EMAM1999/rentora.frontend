@@ -12,7 +12,7 @@ export default function HomePage() {
 
   useEffect(() => {
     getApprovedStoresRequest({
-      params: {
+      body: {
         "limit": 10,
         "sort": "rating"
       },
