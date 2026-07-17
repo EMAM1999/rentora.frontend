@@ -1,0 +1,117 @@
+/* Floating Map navigator */
+.map-navigator {
+    position: fixed;
+    bottom: 6rem;
+    left: 2rem;
+    z-index: 999;
+    font-family: inherit;
+}
+
+.map-navigator-btn {
+    /* display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-4); */
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 50px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #94a3b8;
+    width: 50px;
+    height: 50px;
+}
+
+.map-navigator-btn:hover {
+    background: #334155;
+    border-color: var(--primary-500);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.4);
+    color: white;
+}
+
+.map-navigator-btn svg:first-child {
+    color: var(--primary-500);
+    font-size: 1.1rem;
+}
+
+.map-navigator-text {
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* Responsive */
+/* If both buttons are visible, space them properly */
+
+@media (min-width: 480px) {
+    .map-navigator {
+        bottom: 6rem;
+        left: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .map-navigator {
+        bottom: 5rem;
+        left: 1rem;
+    }
+
+    /* .map-navigator-btn {
+        padding: var(--spacing-2) var(--spacing-3);
+        font-size: 0.8rem;
+    } */
+
+}
+
+@media (max-width: 480px) {
+    /* .map-navigator {
+    bottom: 4.5rem;
+    left: 0.75rem;
+  } */
+
+    .map-navigator-btn {
+        padding: var(--spacing-2);
+        /* border-radius: 30% 0 0 30%;
+   width: 44px;
+    height: 44px; */
+        justify-content: center;
+        background: #1e293b;
+        border: 1px solid #334155;
+    }
+
+    .map-navigator-btn svg:first-child {
+        font-size: 1.2rem;
+        margin: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .map-navigator {
+        bottom: 6rem;
+        left: -0.5rem;
+    }
+
+    .map-navigator-btn {
+        border-radius: 0 30% 30% 0;
+    }
+
+}

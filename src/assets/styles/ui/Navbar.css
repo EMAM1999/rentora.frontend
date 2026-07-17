@@ -31,9 +31,9 @@
   flex-shrink: 0;
 }
 
-.navbar-logo img {
-  /* filter: brightness(0); */
-}
+/* .navbar-logo img {
+  filter: brightness(0);
+} */
 
 .navbar-logo span {
   color: #1a1a1a;
@@ -547,10 +547,6 @@
    RESPONSIVE
    ============================================ */
 @media (max-width: 768px) {
-  .navbar-logo span {
-    display: none;
-  }
-
   .navbar-mobile-btn {
     display: block;
   }
@@ -630,6 +626,10 @@
 
 /* Extra small screens */
 @media (max-width: 480px) {
+  .navbar-logo span {
+    display: none;
+  }
+
   .navbar-mobile-menu {
     /* width: 100%; */
     max-width: 100%;

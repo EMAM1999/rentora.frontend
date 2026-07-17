@@ -22,7 +22,7 @@ export default function SearchStores({
     enableDistanceFilter = true,
     className = '',
     placeholder = 'Search stores...',
-    createStoreLink = '/create-store',
+    // createStoreLink = '/create-store',
     onClearFilters,
 }) {
     const { isAuthenticated } = useAuth();
@@ -42,12 +42,14 @@ export default function SearchStores({
 
     // Load location from localStorage on mount
     useEffect(() => {
+        if (onSetLocation)
+            onSetLocation(location)
+    }, [location]);
+
+    useEffect(() => {
         const savedLocation = getObjectStorage('current_location');
         if (savedLocation) {
             setLocation(savedLocation);
-            if (onSetLocation) {
-                onSetLocation(savedLocation);
-            }
         }
     }, []);
 
@@ -81,7 +83,7 @@ export default function SearchStores({
     const triggerSearch = useCallback((filtersToUse) => {
         const searchParams = {
             ...filtersToUse,
-            ...(location && enableDistanceFilter ? { lat: location.lat, lng: location.lng } : {})
+            ...(location && enableDistanceFilter ? { lat: location?.lat, lng: location?.lng } : {})
         };
         getApprovedStoresRequest({
             body: searchParams,
@@ -103,6 +105,7 @@ export default function SearchStores({
 
     const handleGetLocation = () => {
         setIsLocating(true);
+
         const location = getObjectStorage('current_location');
 
         if (location) {
@@ -126,11 +129,6 @@ export default function SearchStores({
                 setLocation(locationData);
                 setObjectStorage('current_location', locationData);
                 setIsLocating(false);
-
-                if (onSetLocation) {
-                    onSetLocation(locationData);
-                }
-
                 // Trigger search with new location
                 triggerSearch(searchFilters);
             },
@@ -188,9 +186,9 @@ export default function SearchStores({
         }
     };
 
-    // components/common/SearchStores.jsx (updated JSX structure)
     return (
-        <div className={`search-stores ${className}`}>
+        <div
+            className={`search-stores ${className}`}>
             <div className="search-stores-header">
                 <form onSubmit={handleSearchSubmit} className="search-stores-form">
                     <div className="search-stores-input-wrapper">
@@ -349,8 +347,8 @@ export default function SearchStores({
                             <button type="submit" className="search-stores-create-btn"
                                 onClick={
                                     () => onAdd({
-                                        lat: location.lat,
-                                        lng: location.lng
+                                        lat: location?.lat,
+                                        lng: location?.lng
                                     })}>
                                 <FaPlus /> Add
                             </button>
@@ -362,7 +360,7 @@ export default function SearchStores({
             {location && enableDistanceFilter && (
                 <div className="search-stores-location-info">
                     <span>📍 Searching near your location
-                        {" ( "} {location.lat} {", "} {location.lng} {" ) "}
+                        {" ( "} {location?.lat} {", "} {location?.lng} {" ) "}
                     </span>
                     <button onClick={handleClearLocation} className="search-stores-location-clear-text">
                         Clear

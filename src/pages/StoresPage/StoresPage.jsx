@@ -99,9 +99,6 @@ export default function StoresPage() {
         }}
         onLoading={setLoading}
         onSearch={(data) => setStores(data.stores)}
-        onAdd={() => {
-          // Navigate('/create-store')
-        }}
         enableCategoryFilter={true}
         enableTypeFilter={true}
         enableOrderFilter={true}

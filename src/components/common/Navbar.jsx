@@ -175,8 +175,9 @@ export function Navbar() {
               <RegisterLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
             </>
           )}
+
         </div>
-      </div>
+      </div >
     </>
   );
 }

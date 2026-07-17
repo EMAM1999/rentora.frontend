@@ -50,7 +50,7 @@ export function MapView() {
                     {stores.map(store => (
                         <CustomMarker
                             key={store.id}
-                            position={[store.location.lat, store.location.lng]}
+                            position={[store.location?.lat, store.location?.lng]}
                             status={store.status}
                         >
                             <Popup>

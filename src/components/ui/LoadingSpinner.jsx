@@ -6,13 +6,13 @@ export default function LoadingSpinner({ size = 'md' }) {
     //   <div className="spinner-circle"></div>
     //   <p className="spinner-text">Loading...</p>
     // </div>
-    <div class="loading">
-      <div class="loading-spinner">
-        <div class="brand-loading">RENTORA</div>
-        <div class="spinner"></div>
+    <div className="loading">
+      <div className="loading-spinner">
+        <div className="brand-loading">RENTORA</div>
+        <div className="spinner"></div>
         <p>EVERY STORE, ANYTIME, ANYWHERE</p>
-        <div class="progress-container">
-          <div class="progress-bar"></div>
+        <div className="progress-container">
+          <div className="progress-bar"></div>
         </div>
       </div>
     </div>

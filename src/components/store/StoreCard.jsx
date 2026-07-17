@@ -6,11 +6,11 @@ export default function StoreCard({ store, userLocation }) {
         if (!userLocation) return null;
 
         const R = 3958.8; // Earth radius in miles
-        const dLat = toRad(store.location.lat - userLocation.lat);
-        const dLon = toRad(store.location.lng - userLocation.lng);
+        const dLat = toRad(store.location?.lat - userLocation?.lat);
+        const dLon = toRad(store.location?.lng - userLocation?.lng);
         const a =
             Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(toRad(userLocation.lat)) * Math.cos(toRad(store.location.lat)) *
+            Math.cos(toRad(userLocation?.lat)) * Math.cos(toRad(store.location?.lat)) *
             Math.sin(dLon / 2) * Math.sin(dLon / 2);
         const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         return (R * c).toFixed(1);

@@ -43,7 +43,7 @@ export function Stores() {
         <h1>Find Stores Near You</h1>
         {userLocation && (
           <p className="location-text">
-            📍 Searching near: {userLocation.lat.toFixed(4)}, {userLocation.lng.toFixed(4)}
+            📍 Searching near: {userLocation?.lat.toFixed(4)}, {userLocation?.lng.toFixed(4)}
           </p>
         )}
       </div>

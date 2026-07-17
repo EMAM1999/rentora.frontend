@@ -8,7 +8,7 @@
 @import './ui/MapView.css';
 @import './ui/Layout.css';
 @import './ui/Announcements.css';
-@import './ui/Footer.css';
+@import './ui/footer/index.css';
 @import './ui/WeekTimeCards.css';
 @import './ui/IconPicker.css';
 @import './ui/SearchStores.css';

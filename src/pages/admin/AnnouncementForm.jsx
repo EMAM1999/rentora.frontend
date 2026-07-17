@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatDate } from "../../utils/helpers";
 
 export function AnnouncementForm({ initialData, onSubmit, onCancel }) {
     const [formData, setFormData] = useState({
@@ -9,8 +10,8 @@ export function AnnouncementForm({ initialData, onSubmit, onCancel }) {
         link_url: initialData?.link_url || '',
         target_audience: initialData?.target_audience || 'all',
         is_featured: initialData?.is_featured || false,
-        start_date: initialData?.start_date || '',
-        end_date: initialData?.end_date || '',
+        start_date: formatDate(initialData?.start_date),
+        end_date: formatDate(initialData?.end_date),
         display_order: initialData?.display_order || 0,
         is_active: initialData?.is_active !== undefined ? initialData.is_active : true
     });
@@ -27,6 +28,8 @@ export function AnnouncementForm({ initialData, onSubmit, onCancel }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setSubmitting(true);
+        console.log(formData);
+
         await onSubmit(formData);
         setSubmitting(false);
     };
@@ -97,7 +100,7 @@ export function AnnouncementForm({ initialData, onSubmit, onCancel }) {
                 <div className="form-group">
                     <label>Link URL</label>
                     <input
-                        type="url"
+                        // type="url"
                         name="link_url"
                         value={formData.link_url}
                         onChange={handleChange}
@@ -110,19 +113,33 @@ export function AnnouncementForm({ initialData, onSubmit, onCancel }) {
                 <div className="form-group">
                     <label>Start Date</label>
                     <input
+                        key="start_date"
                         type="datetime-local"
                         name="start_date"
-                        value={formData.start_date}
-                        onChange={handleChange}
+                        value={formatDate(formData.start_date)}
+                        onChange={(e) => {
+                            const { name, value } = e.target;
+                            setFormData({
+                                ...formData,
+                                [name]: formatDate(value)
+                            });
+                        }}
                     />
                 </div>
                 <div className="form-group">
                     <label>End Date</label>
                     <input
+                        key="end_date"
                         type="datetime-local"
                         name="end_date"
-                        value={formData.end_date}
-                        onChange={handleChange}
+                        value={formatDate(formData.end_date)}
+                        onChange={(e) => {
+                            const { name, value } = e.target;
+                            setFormData({
+                                ...formData,
+                                [name]: formatDate(value)
+                            });
+                        }}
                     />
                 </div>
             </div>

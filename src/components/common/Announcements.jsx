@@ -27,8 +27,9 @@ export default function Announcements({
     try {
 
       getAnnouncementsRequest({
-        params: {
-          "featured": featured
+        body: {
+          "featured": featured,
+          "limit": 10
         },
         setIsLoading: setLoading,
         onSuccess: (data) => {

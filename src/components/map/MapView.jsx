@@ -52,6 +52,19 @@ const CustomMarker = ({ children, position, status, isOwner }) => {
 const MapClickHandler = ({ onMapClick }) => {
   useMapEvents({
     click: (e) => {
+      // Check if the click target is a DOM element inside the search container
+      const target = e.originalEvent.target;
+      const searchContainer = document.querySelector('.over-map');
+
+      // If the click is on the search container or its children, ignore it
+      if (searchContainer && searchContainer.contains(target)) {
+        return;
+      }
+
+      // Also ignore clicks on the Leaflet controls
+      if (target.closest('.leaflet-control') || target.closest('.leaflet-bar')) {
+        return;
+      }
       onMapClick(e.latlng);
     },
   });
@@ -82,7 +95,7 @@ const LocationControl = ({ setCenter, setUserLocation, userLocation }) => {
       .then(loc => {
         toast.dismiss(loadingToastId);
         toast.success('Location updated !');
-        const newLocation = [loc.latitude, loc.longitude];
+        const newLocation = { "lat": loc.latitude, "lng": loc.longitude };
         setUserLocation(newLocation);
         setCenter(newLocation);
         map.flyTo(newLocation, 15);
@@ -161,7 +174,7 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
   const { user } = useAuth();
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [center, setCenter] = useState(getObjectStorage('current_location') ?? [30.911408914581322, 31.05496051396478]);
+  const [center, setCenter] = useState(getObjectStorage('current_location'));
   const [zoom, setZoom] = useState(13);
   const [userLocation, setUserLocation] = useState(getObjectStorage('current_location'));
   const [showAddMarker, setShowAddMarker] = useState(false);
@@ -185,7 +198,6 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
 
   // Filter stores when location or radius changes
   useEffect(() => {
-
     if (userLocation) {
       fetchStores();
     }
@@ -225,7 +237,7 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
       toast.error('Please login to add a store');
       return;
     }
-    setNewStoreLocation([latlng.lat, latlng.lng]);
+    setNewStoreLocation([latlng?.lat, latlng?.lng]);
     setShowAddMarker(true);
     // setShowStoreForm(true);
   };
@@ -307,7 +319,7 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
             setUserLocation={handleUserLocation}
             userLocation={userLocation}
           />
-        
+
           {/* User Location Marker */}
           {(userLocation ?? getObjectStorage('current_location')) && (
             <Marker
@@ -391,39 +403,41 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
               })}
             />
           )}
+
+          {/* Top Filters Bar - Clean and Organized */}
+          <div className="over-map map-filters-floating">
+            <div className="map-filters-content">
+              <MapSearch
+                onLoading={setLoading}
+                onSearch={(data) => setStores(data.stores)}
+                onSetLocation={(location) => {
+                  if (!!location) {
+                    setUserLocation(location);
+                    setCenter(location);
+                  }
+                }}
+                onAdd={() => {
+                  setShowStoreForm(true)
+                  // Navigate('/create-store')
+                }}
+                enableAdding={showAddMarker}
+              />
+              {/* Toggle button for mobile */}
+              <button
+                className="map-filters-toggle"
+                onClick={() => {
+                  const content = document.querySelector('.map-filters-content');
+                  content.classList.toggle('expanded');
+                }}
+              >
+                <FaSearch />
+              </button>
+            </div>
+          </div>
         </MapContainer>
       </div>
 
-      {/* Top Filters Bar - Clean and Organized */}
-      <div className="map-filters-floating">
-        <div className="map-filters-content">
-          <SearchStores
-            onLoading={setLoading}
-            onSearch={(data) => setStores(data.stores)}
-            onAdd={() => {
-              setShowStoreForm(true)
-              // Navigate('/create-store')
-            }}
-            enableCategoryFilter={true}
-            enableTypeFilter={true}
-            enableOrderFilter={false}
-            enableAdding={showAddMarker}
-            enableDistanceFilter={true}
-            placeholder="Search stores..."
-            createStoreLink="/create-store"
-          />
-          {/* Toggle button for mobile */}
-          <button
-            className="map-filters-toggle"
-            onClick={() => {
-              const content = document.querySelector('.map-filters-content');
-              content.classList.toggle('expanded');
-            }}
-          >
-            <FaSearch />
-          </button>
-        </div>
-      </div>
+
 
       {/* Add Store Modal */}
       {showStoreForm && (
@@ -449,7 +463,48 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
     </div>
   );
 }
+function MapSearch({
+  onLoading,
+  onSearch,
+  onSetLocation,
+  onAdd,
+  enableAdding
+}) {
+  const map = useMap();
+  // Prevent clicks from propagating to the map
+  const handleEvent = (e) => {
+    e.stopPropagation();
+    e.preventDefault(); // Optional: prevent default behavior
+  };
+  return <>
+    <div
+      style={{ pointerEvents: 'auto' }}
+      onClick={handleEvent}
+      onMouseDown={handleEvent}
+      onTouchStart={handleEvent}
+      onTouchEnd={handleEvent}>
+      <SearchStores
+        onLoading={onLoading}
+        onSearch={onSearch}
+        onSetLocation={(location) => {
+          if (!!location && onSetLocation) {
+            onSetLocation(location);
+            map.flyTo(location, 15);
+          }
+        }}
+        onAdd={onAdd}
+        enableCategoryFilter={true}
+        enableTypeFilter={true}
+        enableOrderFilter={false}
+        enableAdding={enableAdding}
+        enableDistanceFilter={true}
+        placeholder="Search stores..."
+      // createStoreLink="/create-store"
+      />
+    </div>
+  </>
 
+}
 // Store Form Component
 function StoreForm({ location, onSubmit, onCancel }) {
   const [formData, setFormData] = useState({

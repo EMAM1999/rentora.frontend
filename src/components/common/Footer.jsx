@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
     FaFacebook,
     FaTwitter,
@@ -31,6 +31,7 @@ import logo from '../../assets/images/logo2.png';
 import { useEffect } from 'react';
 
 export function Footer() {
+    const navigate = useNavigate();
     const { isAuthenticated } = useAuth();
     const { t, changeLanguage, currentLanguage } = useLanguage("footer");
     const [showScrollTop, setShowScrollTop] = React.useState(false);
@@ -183,6 +184,17 @@ export function Footer() {
             </div>
 
             {/* Floating Language Selector */}
+            <div className="map-navigator">
+                <button
+                    className="map-navigator-btn"
+                    onClick={() => navigate("/map")}
+                    aria-label="Browse map"
+                >
+                    <FaMap color="white" />
+                </button>
+            </div>
+
+            {/* Floating Language Selector */}
             <div className="language-selector">
                 <button
                     className="language-selector-btn"
@@ -191,7 +203,7 @@ export function Footer() {
                 >
                     {/* <FaGlobe /> */}
                     <span>{getCurrentLanguageLabel()}</span>
-                    <FaChevronDown className={`language-chevron ${isLanguageOpen ? 'language-chevron-open' : ''}`} />
+                    {/* <FaChevronDown className={`language-chevron ${isLanguageOpen ? 'language-chevron-open' : ''}`} /> */}
                 </button>
 
                 {isLanguageOpen && (

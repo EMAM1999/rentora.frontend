@@ -7,8 +7,11 @@ import {
 } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
-import { deleteStoreRequest, deleteStoreTypeRequest, getAllStoresRequest, getPendingStoresRequest, postNewAnnouncementRequest, postStoreTypeRequest, putAnnouncementRequest, putStoreApproveRequest } from '../../services/requests/Admin';
-import { getAnnouncementsRequest } from '../../services/requests/Announcements';
+import {
+  deleteStoreRequest, deleteStoreTypeRequest, getAllStoresRequest,
+  getPendingStoresRequest, postStoreTypeRequest, putStoreApproveRequest
+} from '../../services/requests/Admin';
+import { getAnnouncementsRequest, postAnnouncementRequest, putAnnouncementRequest } from '../../services/requests/Announcements';
 import { DynamicIcon } from '../../components/ui/DynamicIcon';
 import { StoreTypeCard } from './StoreTypeCard';
 import { AdminStatCard } from './AdminStatCard';
@@ -98,7 +101,7 @@ export default function AdminDashboard() {
         }
       });
     } else {
-      postNewAnnouncementRequest({
+      postAnnouncementRequest({
         body: data,
         onSuccess: (data) => {
           toast.success('Announcement created successfully');
@@ -383,9 +386,9 @@ export default function AdminDashboard() {
                       <span>
                         <FaUsers /> {announcement.target_audience}
                       </span>
-                      {announcement.is_featured && (
+                      {announcement.is_featured? (
                         <span className="featured-badge">⭐ Featured</span>
-                      )}
+                      ):<></>}
                       <span className={`admin-status ${announcement.is_active ? 'approved' : 'pending'}`}>
                         {announcement.is_active ? 'Active' : 'Inactive'}
                       </span>

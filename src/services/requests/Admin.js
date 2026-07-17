@@ -9,12 +9,12 @@ export const getAllStoresRequest = createGetRequest({
     endPoint: "/admin/stores/all",
     ifFailure: (error) => toast.error('Failed to load Stores data')
 });
-export const putAnnouncementRequest = createUpdateRequest({
-    endPoint: "/admin/announcements/${editingAnnouncement.id}"
-});
-export const postNewAnnouncementRequest = createUpdateRequest({
-    endPoint: "/admin/announcements"
-});
+// export const putAnnouncementRequest = createUpdateRequest({
+//     endPoint: "/admin/announcements/:id"
+// });
+// export const postNewAnnouncementRequest = createPostRequest({
+//     endPoint: "/admin/announcements"
+// });
 export const putStoreApproveRequest = createUpdateRequest({
     endPoint: "/admin/stores/:id/approve",
     ifSuccess: (_) => removeStorage("/admin/stores/pending")
