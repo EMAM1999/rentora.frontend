@@ -2,8 +2,8 @@ import { createGetRequest, createDeleteRequest, createPostRequest, createUpdateR
 import { createCachableGetRequest } from "../../api/requests";
 import { removeStorage } from "../../utils/Storage";
 
-export const getAnnouncementsRequest = createGetRequest({ endPoint: "/admin/announcements" });
-// export const getAnnouncementsRequest = createCachableGetRequest({ endPoint: "/admin/announcements" });
+// export const getAnnouncementsRequest = createGetRequest({ endPoint: "/admin/announcements" });
+export const getAnnouncementsRequest = createCachableGetRequest({ endPoint: "/admin/announcements" });
 export const postAnnouncementRequest = createPostRequest({
     endPoint: "/admin/announcements",
     ifSuccess: (_) => removeStorage("/admin/announcements")

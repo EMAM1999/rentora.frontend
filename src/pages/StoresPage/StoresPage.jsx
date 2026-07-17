@@ -85,11 +85,11 @@ export default function StoresPage() {
           <h1 className="stores-title">Browse Stores</h1>
           <p className="stores-subtitle">Discover amazing stores and services</p>
         </div>
-        {isAuthenticated && (
+        {/* {isAuthenticated && (
           <Link to="/create-store" className="stores-create-btn">
             <FaPlus /> Create Store
           </Link>
-        )}
+        )} */}
       </div>
 
       <SearchStores

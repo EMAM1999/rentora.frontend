@@ -3,7 +3,8 @@ import { createGetRequest, createPostRequest, createUpdateRequest } from "../../
 import { createCachableGetRequest, createDeleteRequest } from "../../api/requests";
 import { removeStorage } from "../../utils/Storage";
 
-export const getPendingStoresRequest = createCachableGetRequest({ endPoint: "/admin/stores/pending" });
+// export const getPendingStoresRequest = createCachableGetRequest({ endPoint: "/admin/stores/pending" });
+export const getPendingStoresRequest = createGetRequest({ endPoint: "/admin/stores/pending" });
 export const getStoreAnalyticsRequest = createGetRequest({ endPoint: "/admin/analytics/:id" });
 export const getAllStoresRequest = createGetRequest({
     endPoint: "/admin/stores/all",
