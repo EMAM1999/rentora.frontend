@@ -1,14 +1,14 @@
 import toast from "react-hot-toast";
 import { createDeleteRequest, createGetRequest, createPostRequest, createUpdateRequest } from "../../api";
 import apiClient from "../../api/apiClient";
-import { createCachableGetRequest } from "../../api/requests";
+import { createCachableGetRequest, createQueryRequest } from "../../api/requests";
 import { getObjectStorage, isExistStorage, removeStorage, setObjectStorage } from "../../utils/Storage";
 
 export const getMyStoresRequest = createGetRequest({
     endPoint: "/auth/me/stores"
 });
-export const getApprovedStoresRequest = createGetRequest({
-    endPoint: "/stores"
+export const getApprovedStoresRequest = createQueryRequest({
+    endPoint: "/stores/get"
 });
 export const getStoresTypesRequest = createCachableGetRequest({
     endPoint: "/stores/types",

@@ -62,6 +62,20 @@ class ApiClient {
     return response;
   }
 
+
+  /**
+   * Performs a QUERY request - get request but using post to send a body 
+   * 
+   * @returns {Promise}
+   */
+  query() {
+    const response = this.client.post(...arguments);
+
+    this.reconfigure();
+    return response;
+  }
+
+
   /**
    * Performs a POST request
    *
@@ -210,7 +224,7 @@ class ApiClient {
   _defaultHeaders() {
     return {
       'Access-headerControl-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET,PUT,POST,DELETE,PATCH,OPTIONS',
+      'Access-Control-Allow-Methods': 'GET,PUT,POST,DELETE,PATCH,OPTIONS,QUERY',
       'Content-Type': 'application/json',
       // 'Authorization': localStorage.getItem('Authorization'),
     };

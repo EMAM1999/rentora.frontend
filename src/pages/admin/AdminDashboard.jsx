@@ -9,9 +9,9 @@ import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import {
   deleteStoreRequest, deleteStoreTypeRequest, getAllStoresRequest,
-  getPendingStoresRequest, postStoreTypeRequest, putStoreApproveRequest
+  getAnnouncementsAdminRequest,
+  getPendingStoresRequest, postAnnouncementRequest, postStoreTypeRequest, putAnnouncementRequest, putStoreApproveRequest
 } from '../../services/requests/Admin';
-import { getAnnouncementsRequest, postAnnouncementRequest, putAnnouncementRequest } from '../../services/requests/Announcements';
 import { DynamicIcon } from '../../components/ui/DynamicIcon';
 import { StoreTypeCard } from './StoreTypeCard';
 import { AdminStatCard } from './AdminStatCard';
@@ -46,7 +46,7 @@ export default function AdminDashboard() {
     getAllStoresRequest({
       setData: (data) => setAllStores(data.stores || []),
     });
-    getAnnouncementsRequest({
+    getAnnouncementsAdminRequest({
       setData: (data) => setAnnouncements(data.announcements || []),
       onFailure: (error) => toast.error('Failed to load Announcements data')
     });

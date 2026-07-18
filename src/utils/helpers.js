@@ -1,3 +1,33 @@
+
+export const equalNumbers = (n1, n2, x = 0.000001) => {
+    return Math.abs(n1 - n2) < x;
+
+}
+
+
+// Generic timeout function that returns a promise
+export const delay = (ms) => {
+    return new Promise(resolve => setTimeout(resolve, ms));
+};
+
+// Alternative: Timeout function with callback
+export const executeAfterDelay = (callback, ms, ...args) => {
+    return setTimeout(() => {
+        callback(...args);
+    }, ms);
+};
+
+// Cleaner version with automatic cleanup
+export const createTimeout = (callback, ms, ...args) => {
+    const timeoutId = setTimeout(() => {
+        callback(...args);
+    }, ms);
+
+    // Return a cleanup function
+    return () => clearTimeout(timeoutId);
+};
+
+
 export const formatDate = (dateString) => {
     if (!dateString) return '';
     try {

@@ -74,13 +74,20 @@ const MapClickHandler = ({ onMapClick }) => {
 // Component to handle geolocation - Fixed version
 const LocationControl = ({ setCenter, setUserLocation, userLocation }) => {
   const map = useMap();
+  const [isLoadingLocation, setIsLoadingLocation] = useState(null);
 
-  const handleLocate = () => {
+  const handleLocate = async () => {
+    // Exit early if disabled
+
+    if (isLoadingLocation) return;
+
     const loadingToastId = toast.loading('Updating your location',
       {
         duration: Infinity
       }
     );
+
+    setIsLoadingLocation(true)
 
     const storedLocation = getObjectStorage('current_location');
     if (storedLocation) {
@@ -91,11 +98,11 @@ const LocationControl = ({ setCenter, setUserLocation, userLocation }) => {
       map.flyTo(storedLocation, 15);
     }
 
-    getLocation()
+    await getLocation()
       .then(loc => {
         toast.dismiss(loadingToastId);
         toast.success('Location updated !');
-        const newLocation = { "lat": loc.latitude, "lng": loc.longitude };
+        const newLocation = { "lat": loc?.latitude, "lng": loc?.longitude };
         setUserLocation(newLocation);
         setCenter(newLocation);
         map.flyTo(newLocation, 15);
@@ -104,6 +111,8 @@ const LocationControl = ({ setCenter, setUserLocation, userLocation }) => {
         toast.dismiss(loadingToastId);
         toast.error(err);
       });
+
+    setIsLoadingLocation(false)
   }
   useEffect(() => {
     if (!map) return;
@@ -117,11 +126,11 @@ const LocationControl = ({ setCenter, setUserLocation, userLocation }) => {
             class="locate-btn" 
             title="Find my location"
             style="
-              background: white;
+              background: ${isLoadingLocation ? '#e0e0e0' : 'white'} !important;
               border: 2px solid rgba(0,0,0,0.2);
               border-radius: 4px;
               padding: 8px 12px;
-              cursor: pointer;
+              cursor: ${isLoadingLocation ? 'notAllowed' : 'pointer'} !important;
               font-size: 18px;
               display: flex;
               align-items: center;
@@ -129,6 +138,7 @@ const LocationControl = ({ setCenter, setUserLocation, userLocation }) => {
               width: 34px;
               height: 34px;
               box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+              opacity: ${isLoadingLocation ? '0.7' : '1'} !important;
             "
           >
             <svg 
@@ -164,7 +174,7 @@ const LocationControl = ({ setCenter, setUserLocation, userLocation }) => {
     return () => {
       map.removeControl(control);
     };
-  }, [map, handleLocate]);
+  }, [map, isLoadingLocation]);
 
   return null;
 };
@@ -197,11 +207,11 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
   }, []);
 
   // Filter stores when location or radius changes
-  useEffect(() => {
-    if (userLocation) {
-      fetchStores();
-    }
-  }, [userLocation, filterRadius, filterType]);
+  // useEffect(() => {
+  //   if (userLocation) {
+  //     fetchStores();
+  //   }
+  // }, [userLocation, filterRadius, filterType]);
 
 
   const fetchStores = async () => {
@@ -237,7 +247,7 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
       toast.error('Please login to add a store');
       return;
     }
-    setNewStoreLocation([latlng?.lat, latlng?.lng]);
+    setNewStoreLocation({ "lat": latlng?.lat, "lng": latlng?.lng });
     setShowAddMarker(true);
     // setShowStoreForm(true);
   };
@@ -246,8 +256,8 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
     try {
       const formData = {
         ...storeData,
-        latitude: newStoreLocation[0],
-        longitude: newStoreLocation[1],
+        latitude: newStoreLocation?.lat,
+        longitude: newStoreLocation?.lng,
       };
 
       // postStore
@@ -341,56 +351,59 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
           )}
 
           {/* Store Markers */}
-          {stores.map((store) => {
-            let hours = store.working_hours[getTodayName()];
-            let opened = isInRangeTime(hours?.open, hours?.close)
+          {stores
+            .filter((store) =>
+              !(!store.longitude || !store.longitude))
+            .map((store) => {
+              let hours = store.working_hours[getTodayName()];
+              let opened = isInRangeTime(hours?.open, hours?.close)
 
-            return (
-              <CustomMarker
-                key={store.id}
-                position={[store.latitude, store.longitude]}
-                status={opened ? 'active' : 'inactive'}
-                isOwner={isStoreOwner(store)}
-              >
-                <Popup>
-                  <div className="map-popup">
-                    <div className="popup-header">
-                      <h3>{store.name}</h3>
-                      {store.rating_avg > 0 && (
-                        <span className="popup-rating">⭐ {Math.round(store.rating_avg, 2)}</span>
+              return (
+                <CustomMarker
+                  key={store.id}
+                  position={[store.latitude, store.longitude]}
+                  status={opened ? 'active' : 'inactive'}
+                  isOwner={isStoreOwner(store)}
+                >
+                  <Popup>
+                    <div className="map-popup">
+                      <div className="popup-header">
+                        <h3>{store.name}</h3>
+                        {store.rating_avg > 0 && (
+                          <span className="popup-rating">⭐ {Math.round(store.rating_avg, 2)}</span>
+                        )}
+                      </div>
+                      <p className="popup-type">{store.store_type}</p>
+                      <p className="popup-phone">
+                        <a href={`tel:${store.contact_phone}`}>
+                          <FaPhone /> {store.contact_phone}
+                        </a>
+                      </p>
+                      <p className="popup-email">
+                        <a href={`mailto::${store.contact_email}`}>
+                          <FaEnvelope /> {store.contact_email}
+                        </a>
+                      </p>
+                      {store.description && (
+                        <p className="popup-description">{store.description}</p>
                       )}
+                      <div className="popup-actions">
+                        <Link
+                          to={`/stores/${store.id}`}
+                          className="popup-link"
+                          onClick={() => handleStoreClick(store.id)}
+                        >
+                          View Store
+                        </Link>
+                        {isStoreOwner(store) && (
+                          <span className="popup-badge">Your Store</span>
+                        )}
+                      </div>
                     </div>
-                    <p className="popup-type">{store.store_type}</p>
-                    <p className="popup-phone">
-                      <a href={`tel:${store.contact_phone}`}>
-                        <FaPhone /> {store.contact_phone}
-                      </a>
-                    </p>
-                    <p className="popup-email">
-                      <a href={`mailto::${store.contact_email}`}>
-                        <FaEnvelope /> {store.contact_email}
-                      </a>
-                    </p>
-                    {store.description && (
-                      <p className="popup-description">{store.description}</p>
-                    )}
-                    <div className="popup-actions">
-                      <Link
-                        to={`/stores/${store.id}`}
-                        className="popup-link"
-                        onClick={() => handleStoreClick(store.id)}
-                      >
-                        View Store
-                      </Link>
-                      {isStoreOwner(store) && (
-                        <span className="popup-badge">Your Store</span>
-                      )}
-                    </div>
-                  </div>
-                </Popup>
-              </CustomMarker>
-            )
-          })}
+                  </Popup>
+                </CustomMarker>
+              )
+            })}
 
           {/* New Store Location Preview */}
           {showAddMarker && newStoreLocation && (
@@ -472,17 +485,18 @@ function MapSearch({
 }) {
   const map = useMap();
   // Prevent clicks from propagating to the map
-  const handleEvent = (e) => {
-    e.stopPropagation();
-    e.preventDefault(); // Optional: prevent default behavior
-  };
+  // const handleEvent = (e) => {
+  //   e.stopPropagation();
+  //   e.preventDefault(); // Optional: prevent default behavior
+  // };
   return <>
     <div
-      style={{ pointerEvents: 'auto' }}
-      onClick={handleEvent}
-      onMouseDown={handleEvent}
-      onTouchStart={handleEvent}
-      onTouchEnd={handleEvent}>
+    // style={{ pointerEvents: 'auto' }}
+    // onClick={handleEvent}
+    // onMouseDown={handleEvent}
+    // onTouchStart={handleEvent}
+    // onTouchEnd={handleEvent}
+    >
       <SearchStores
         onLoading={onLoading}
         onSearch={onSearch}

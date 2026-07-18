@@ -85,7 +85,7 @@ export function StoreTypeSelect({
         return (
             <select
                 name={name}
-                value={value}
+                value={value??""}
                 onChange={onChange}
                 className={className}
                 required={isRequired}
@@ -109,8 +109,8 @@ export function StoreTypeSelect({
 
     return (
         <select
-            name="type"
-            value={value}
+            name={name}
+            value={value??""}
             onChange={onChange}
             className={className}
             disabled={loading}

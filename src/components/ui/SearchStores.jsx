@@ -8,6 +8,7 @@ import { StoreTypeSelect } from '../ui/StoreTypeSelect';
 import { getApprovedStoresRequest, getStoresTypesRequest } from '../../services/requests/stores';
 import { getObjectStorage, setObjectStorage } from '../../utils/Storage';
 import toast from 'react-hot-toast';
+import { equalNumbers } from '../../utils/helpers';
 
 export default function SearchStores({
     filters = {},
@@ -26,6 +27,7 @@ export default function SearchStores({
     onClearFilters,
 }) {
     const { isAuthenticated } = useAuth();
+    const [oldSearchFilters, setOldSearchFilters] = useState(null);
     const [searchFilters, setSearchFilters] = useState({
         search: '',
         category_id: null,
@@ -35,6 +37,7 @@ export default function SearchStores({
         ...filters
     });
     const [stores, setStores] = useState([]);
+    const [enableSearch, setEnableSearch] = useState(true);
     const [storeCategories, setStoreCategories] = useState([]);
     const [location, setLocation] = useState(null);
     // const [locationError, setLocationError] = useState(null);
@@ -45,6 +48,27 @@ export default function SearchStores({
         if (onSetLocation)
             onSetLocation(location)
     }, [location]);
+
+    useEffect(() => {
+
+        let x =
+            searchFilters?.search != oldSearchFilters?.search
+            ||
+            searchFilters?.category_id != oldSearchFilters?.category_id
+            ||
+            searchFilters?.type_id != oldSearchFilters?.type_id
+            ||
+            searchFilters?.sort != oldSearchFilters?.sort
+            ||
+            searchFilters?.radius != oldSearchFilters?.radius
+            // ||
+            // !equalNumbers(location?.lat, oldSearchFilters?.lat)
+            // ||
+            // !equalNumbers(location?.lng, oldSearchFilters?.lng)
+            ;
+        
+        setEnableSearch(() => x);
+    }, [location, searchFilters]);
 
     useEffect(() => {
         const savedLocation = getObjectStorage('current_location');
@@ -66,8 +90,9 @@ export default function SearchStores({
 
     const handleFilterChange = (e) => {
         const { name, value } = e.target;
+
         setSearchFilters(prev => ({ ...prev, [name]: value }));
-        triggerSearch({ ...searchFilters, [name]: value });
+        // triggerSearch({ ...searchFilters, [name]: value });
     };
 
     const handleSearchInputChange = (e) => {
@@ -85,11 +110,15 @@ export default function SearchStores({
             ...filtersToUse,
             ...(location && enableDistanceFilter ? { lat: location?.lat, lng: location?.lng } : {})
         };
+
         getApprovedStoresRequest({
             body: searchParams,
             setIsLoading: onLoading,
             onSuccess: (data) => {
                 setStores(data.stores);
+                setEnableSearch(false);
+
+                setOldSearchFilters((old) => searchParams);
                 if (onSearch) {
                     onSearch(data);
                 }
@@ -101,7 +130,7 @@ export default function SearchStores({
             }
         });
 
-    }, [onSearch, location, enableDistanceFilter]);
+    }, []);
 
     const handleGetLocation = () => {
         setIsLocating(true);
@@ -129,8 +158,6 @@ export default function SearchStores({
                 setLocation(locationData);
                 setObjectStorage('current_location', locationData);
                 setIsLocating(false);
-                // Trigger search with new location
-                triggerSearch(searchFilters);
             },
             (error) => {
                 setIsLocating(false);
@@ -161,9 +188,6 @@ export default function SearchStores({
         if (onSetLocation) {
             onSetLocation(null);
         }
-        // setLocationError(null);
-        // Trigger search without location
-        triggerSearch(searchFilters);
     };
 
     const clearAllFilters = () => {
@@ -339,12 +363,12 @@ export default function SearchStores({
                     </div>
 
                     <div className="search-stores-actions">
-                        <button type="submit" className="search-stores-submit">
+                        <button disabled={!enableSearch} type="submit" className={`search-stores-submit ${enableSearch ? "" : "btn-secondary"}`}>
                             <FaSearch /> Search
                         </button>
 
                         {enableAdding && isAuthenticated && (
-                            <button type="submit" className="search-stores-create-btn"
+                            <button className="search-stores-create-btn"
                                 onClick={
                                     () => onAdd({
                                         lat: location?.lat,

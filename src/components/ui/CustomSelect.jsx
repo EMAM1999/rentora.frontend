@@ -18,24 +18,24 @@ export const CustomSelect = ({
         <div
             style={{
                 "display": "flex",
-                "align-items": "center"
+                "alignItems": "center"
             }}>
 
             <select
                 name={name}
-                value={value}
+                value={value ?? ""}
                 onChange={onChange}
                 className={className}
-                required = {isRequired}
+                required={isRequired}
             >
                 {isClearable &&
                     <option key="custom_selector_all" value="">{placeholder}</option>
                 }
 
-                {data.map(item => {
+                {data.map((item, i) => {
                     return <>
-                        <option key={optionValue(item)} value={optionValue(item)}>
-                            { " » "} {optionLabel(item)}
+                        <option key={optionValue(item) ?? i} value={optionValue(item)}>
+                            {" » "} {optionLabel(item)}
                         </option>
                     </>
                 })}

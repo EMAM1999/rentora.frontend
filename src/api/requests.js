@@ -1,4 +1,5 @@
-import { getObjectStorage, isExistStorage, setObjectStorage } from "../utils/Storage";
+import { executeAfterDelay } from "../utils/helpers";
+import { getObjectStorage, isExistStorage, removeStorage, setObjectStorage } from "../utils/Storage";
 import apiClient from "./apiClient";
 
 export const createCachableGetRequest =
@@ -21,6 +22,7 @@ export const createCachableGetRequest =
     } = {}) => {
       setIsLoading(true);
       const key = endPoint.replace(":id", id.toString());
+      // If cached
       if (isExistStorage(key)) {
         const data = getObjectStorage(key);
         setData(data);
@@ -28,6 +30,7 @@ export const createCachableGetRequest =
         setIsLoading(false);
         return;
       }
+      // If not cached
       createGetRequest({
         api,
         endPoint,
@@ -60,6 +63,7 @@ export const createGetRequest =
     ({
       id = "",
       params = {},
+      body = {},
       onSuccess = (_) => _,
       onFailure = (_) => _,
       setData = (_) => _,
@@ -69,7 +73,97 @@ export const createGetRequest =
     } = {}) => {
       setIsLoading(true);
       api
-        .get(endPoint.replace(":id", id.toString()), { params })
+        .get(endPoint.replace(":id", id.toString()), { params: { ...params, body } })
+        .then((response) => {
+          let data = action(response.data);
+          ifSuccess(data);
+
+          data = dataAction(data);
+          setIsLoading(false);
+          setData(data);
+          onSuccess(data);
+        })
+        .catch((err) => {
+          ifFailure(err.response);
+
+          setIsLoading(false);
+          setError(err.response);
+          onFailure(err.response);
+        });
+    };
+
+export const createCachableQueryRequest =
+  ({
+    api = apiClient,
+    endPoint,
+    action = (_) => _,
+    ifSuccess = (_) => _,
+    ifFailure = (_) => _,
+  } = {}) =>
+    ({
+      id = "",
+      body = {},
+      onSuccess = (_) => _,
+      onFailure = (_) => _,
+      setData = (_) => _,
+      setIsLoading = (_) => _,
+      setError = (_) => _,
+      dataAction = (_) => _,
+    } = {}) => {
+      setIsLoading(true);
+      const key = endPoint.replace(":id", id.toString());
+      // If cached
+      if (isExistStorage(key)) {
+        const data = getObjectStorage(key);
+        setData(data);
+        onSuccess(data);
+        setIsLoading(false);
+        return;
+      }
+      // If not cached
+      createQueryRequest({
+        api,
+        endPoint,
+        action,
+        ifSuccess,
+        ifFailure,
+      })({
+        id,
+        body,
+        onSuccess,
+        onFailure,
+        setData: (data) => {
+          setObjectStorage(key, data);
+          setData(data);
+        },
+        setIsLoading,
+        setError,
+        dataAction,
+      });
+    };
+
+export const createQueryRequest =
+  ({
+    api = apiClient,
+    endPoint,
+    action = (_) => _,
+    ifSuccess = (_) => _,
+    ifFailure = (_) => _,
+  } = {}) =>
+    ({
+      id = "",
+      params = {},
+      body = {},
+      onSuccess = (_) => _,
+      onFailure = (_) => _,
+      setData = (_) => _,
+      setIsLoading = (_) => _,
+      setError = (_) => _,
+      dataAction = (_) => _,
+    } = {}) => {
+      setIsLoading(true);
+      api
+        .query(endPoint.replace(":id", id.toString()), body, { params })
         .then((response) => {
           let data = action(response.data);
           ifSuccess(data);
