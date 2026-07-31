@@ -47,7 +47,7 @@ export default function ChatPage() {
         }
       },
       onFailure: (error) => {
-        console.error('Failed to fetch stores:', error.data.message);
+        console.error('Failed to fetch stores:', error?.data?.message);
       },
     })
   };

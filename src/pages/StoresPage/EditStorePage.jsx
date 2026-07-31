@@ -114,7 +114,6 @@ export default function EditStorePage() {
 
             <div className="edit-store-form-group">
               <label className="edit-store-label">Store Type <span className="required">*</span></label>
-              {console.log(formData.category_id)}
               <StoreTypeSelect
                 onChange={handleChange}
                 value={formData.type_id}

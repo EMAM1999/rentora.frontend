@@ -2,15 +2,17 @@ import React, { useState, useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { Link } from 'react-router-dom';
-import { FaLocationArrow, FaPlus, FaSearch, FaTimes, FaStore, FaFilter, FaRuler, FaPhone, FaVoicemail, FaMailBulk, FaEnvelope } from 'react-icons/fa';
+import { FaLocationArrow, FaPlus, FaSearch, FaTimes, FaStore, FaFilter, FaRuler, FaPhone, FaVoicemail, FaMailBulk, FaEnvelope, FaStar } from 'react-icons/fa';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import 'leaflet/dist/leaflet.css';
 import { getApprovedStoresRequest, getStoresTypesRequest } from '../../services/requests/stores';
 import { getObjectStorage, setObjectStorage } from '../../utils/Storage';
-import { getLocation, getTodayName, isInRangeTime } from '../../utils/helpers';
+import { formatRating, getLocation, getTodayName, isInRangeTime } from '../../utils/helpers';
 import { StoreTypeSelect } from '../ui/StoreTypeSelect';
 import SearchStores from '../ui/SearchStores';
+// Custom Marker Component with different icons based on status
+import { Tooltip } from 'react-leaflet';
 
 // Fix for default marker icons in Leaflet with React
 delete L.Icon.Default.prototype._getIconUrl;
@@ -20,8 +22,8 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
 });
 
-// Custom Marker Component with different icons based on status
-const CustomMarker = ({ children, position, status, isOwner }) => {
+
+const CustomMarker = ({ children, position, status, isOwner, store }) => {
   const status_icon = {
     "active": "marker-icon-active",
     "inactive": "marker-icon-inactive",
@@ -45,7 +47,34 @@ const CustomMarker = ({ children, position, status, isOwner }) => {
     });
   };
 
-  return <Marker position={position} icon={getIcon()}>{children}</Marker>;
+  const Tooltip = () => {
+    if (isOwner) return <>{'📍 Your store'}</>;
+    return <>
+      {store.name} {" ("} <FaStar /> {formatRating(store.rating_avg)} {" )"};
+    </>
+  };
+
+  return (
+    <Marker position={position} icon={getIcon()}>
+      {children}
+      <Tooltip
+        direction="top"
+        offset={[0, -15]}
+        opacity={0.9}
+        permanent={false}
+        closeButton={false}
+        className="custom-tooltip"
+      >
+        <div style={{
+          padding: '4px 8px',
+          fontWeight: 'bold',
+          fontSize: '12px'
+        }}>
+          {Tooltip()}
+        </div>
+      </Tooltip>
+    </Marker>
+  );
 };
 
 // Component to handle map clicks for adding stores
@@ -364,13 +393,14 @@ export function MapView({ onStoreSelect, selectedStoreId }) {
                   position={[store.latitude, store.longitude]}
                   status={opened ? 'active' : 'inactive'}
                   isOwner={isStoreOwner(store)}
+                  store={store}
                 >
                   <Popup>
                     <div className="map-popup">
                       <div className="popup-header">
                         <h3>{store.name}</h3>
                         {store.rating_avg > 0 && (
-                          <span className="popup-rating">⭐ {Math.round(store.rating_avg, 2)}</span>
+                          <span className="popup-rating"><FaStar /> {formatRating(store.rating_avg)}</span>
                         )}
                       </div>
                       <p className="popup-type">{store.store_type}</p>

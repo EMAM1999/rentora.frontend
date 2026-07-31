@@ -23,8 +23,7 @@
 @import './pages/ProfilePage.css';
 
 @import './pages/CreateStorePage.css';
-@import './pages/StoreDetailPage.css';
-@import './pages/StoresPage.css';
+@import './pages/store/index.css';
 @import './pages/EditStorePage.css';
 
 @import './pages/ServicesPage.css';

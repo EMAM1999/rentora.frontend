@@ -7,6 +7,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { getMyStoresRequest } from '../../services/requests/stores';
+import { formatRating } from '../../utils/helpers';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -32,16 +33,16 @@ export default function DashboardPage() {
 
         const totalViews = userStores.reduce((sum, store) => sum + (store.view_count || 0), 0);
         const totalReviews = userStores.reduce((sum, store) => sum + (store.rating_count || 0), 0);
-        const avgRating = userStores.reduce((sum, store) => sum + (store.rating_avg || 0), 0) / (userStores.length || 1);
+        const avgRating = userStores.reduce((sum, store) => sum + parseFloat(store.rating_avg || 0), 0) / (userStores.length || 1);
 
         setStats({
           totalStores: userStores.length,
           totalViews,
           totalReviews,
-          avgRating: avgRating.toFixed(1)
+          avgRating: formatRating(avgRating)
         });
       },
-      onFailure: () => {
+      onFailure: (error) => {
         console.error('Failed to fetch stores:', error);
       }
     })
@@ -161,7 +162,7 @@ export default function DashboardPage() {
                   <p className="dashboard-store-type">{store.store_type}</p>
                   <div className="dashboard-store-meta">
                     <span><FaEye /> {store.view_count || 0}</span>
-                    <span><FaStar /> {store.rating_avg || 0} ({store.rating_count || 0})</span>
+                    <span><FaStar /> {formatRating(store.rating_avg)} ({store.rating_count || 0})</span>
                   </div>
                   <div className="dashboard-store-actions">
                     <Link to={`/stores/${store.id}`} className="dashboard-store-action dashboard-store-action-view">

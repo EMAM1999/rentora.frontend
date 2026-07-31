@@ -27,7 +27,7 @@ export default function Announcements({
     try {
 
       getAnnouncementsRequest({
-        body: {
+        params: {
           "featured": featured,
           "limit": 10
         },

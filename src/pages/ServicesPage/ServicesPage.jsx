@@ -42,7 +42,7 @@ export default function ServicesPage() {
         }
       },
       onFailure: (error) => {
-        console.error('Failed to fetch stores:', error.data.message);
+        console.error('Failed to fetch stores:', error?.data?.message);
       },
     })
   };

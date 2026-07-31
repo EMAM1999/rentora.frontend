@@ -97,7 +97,7 @@ export function StoreTypeSelect({
                 {filteredTypes.map((type) => (
                     <option key={type.id || type.store_type} value={type.id || type.store_type}>
                         {" » "} {type.name}
-                        {showCounts && type.store_count > 0 && ` (${"type.store_count"})`}
+                        {showCounts && type.store_count > 0 && ` (${type.store_count})`}
                     </option>
                 ))}
             </select>

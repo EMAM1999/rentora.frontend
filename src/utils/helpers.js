@@ -1,7 +1,7 @@
+export const formatRating = (rating) => parseFloat(rating || 0).toFixed(2)
 
-export const equalNumbers = (n1, n2, x = 0.000001) => {
+export const isEqualNumbers = (n1, n2, x = 0.000001) => {
     return Math.abs(n1 - n2) < x;
-
 }
 
 
@@ -11,10 +11,10 @@ export const delay = (ms) => {
 };
 
 // Alternative: Timeout function with callback
-export const executeAfterDelay = (callback, ms, ...args) => {
+export const executeAfterDelay = (callback, duration, ...args) => {
     return setTimeout(() => {
         callback(...args);
-    }, ms);
+    }, duration);
 };
 
 // Cleaner version with automatic cleanup

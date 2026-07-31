@@ -8,7 +8,6 @@ import { StoreTypeSelect } from '../ui/StoreTypeSelect';
 import { getApprovedStoresRequest, getStoresTypesRequest } from '../../services/requests/stores';
 import { getObjectStorage, setObjectStorage } from '../../utils/Storage';
 import toast from 'react-hot-toast';
-import { equalNumbers } from '../../utils/helpers';
 
 export default function SearchStores({
     filters = {},

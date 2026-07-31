@@ -4,6 +4,7 @@ import apiClient from "./apiClient";
 
 export const createCachableGetRequest =
   ({
+    duration = 300 * 1000,
     api = apiClient,
     endPoint,
     action = (_) => _,
@@ -44,6 +45,8 @@ export const createCachableGetRequest =
         onFailure,
         setData: (data) => {
           setObjectStorage(key, data);
+          if (duration && duration > 0)
+            executeAfterDelay(removeStorage, duration, key);
           setData(data);
         },
         setIsLoading,
@@ -94,6 +97,7 @@ export const createGetRequest =
 
 export const createCachableQueryRequest =
   ({
+    duration = 5 * 60 * 1000,
     api = apiClient,
     endPoint,
     action = (_) => _,
@@ -134,6 +138,8 @@ export const createCachableQueryRequest =
         onFailure,
         setData: (data) => {
           setObjectStorage(key, data);
+          if (duration && duration > 0)
+            executeAfterDelay(removeStorage, duration, key);
           setData(data);
         },
         setIsLoading,

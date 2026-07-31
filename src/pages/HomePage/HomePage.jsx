@@ -5,22 +5,23 @@ import StoreCard from '../../components/common/StoreCard';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Announcements from '../../components/common/Announcements';
 import { getApprovedStoresRequest } from '../../services/requests/stores';
+import { testRateLimit } from './testRateLimit.js';
 
 export default function HomePage() {
   const [featuredStores, setFeaturedStores] = useState([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    testRateLimit()
     getApprovedStoresRequest({
       body: {
-        "limit": 10,
-        "sort": "rating"
+        "limit": 8
       },
       setIsLoading: setLoading,
       onSuccess: (data) => {
         setFeaturedStores(data.stores || []);
       },
-      onFailure: (error) => console.error('Failed to fetch stores:', error.data.message)
+      onFailure: (error) => console.error('Failed to fetch stores:', error?.data?.message)
     });
   }, []);
 
@@ -120,7 +121,6 @@ export default function HomePage() {
             <LoadingSpinner />
           ) : featuredStores.length > 0 ? (
             <div className="stores-grid">
-              {console.log(featuredStores)}
               {featuredStores.map((store) => (
                 <StoreCard key={store.id} store={store} />
               ))}

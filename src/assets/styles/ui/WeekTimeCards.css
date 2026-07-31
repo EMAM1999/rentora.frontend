@@ -1,7 +1,8 @@
 /* Working Hours Styles */
 .working-hours-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
+    /* grid-template-columns: 1fr 1fr 1fr 1fr; */
     gap: var(--spacing-4);
     margin-top: var(--spacing-2);
 }
@@ -98,9 +99,9 @@
 
 /* Responsive */
 @media (max-width: 700px) {
-    .working-hours-grid {
+    /* .working-hours-grid {
         grid-template-columns: 1fr 1fr 1fr;
-    }
+    } */
 
     .working-hours-inputs {
         flex-wrap: wrap;
@@ -112,8 +113,8 @@
     }
 }
 
-@media (max-width: 450px) {
-    .working-hours-grid {
-        grid-template-columns: 1fr;
-    }
+@media (max-width: 500px) {
+    /* .working-hours-grid {
+        grid-template-columns: 1fr 1fr;
+    } */
 }

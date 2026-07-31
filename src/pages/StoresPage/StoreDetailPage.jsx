@@ -1,15 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   FaStar, FaMapMarkerAlt, FaPhone, FaEnvelope, FaGlobe,
   FaClock, FaArrowLeft, FaComments, FaChartLine,
-  FaEdit, FaTrash, FaPlus
+  FaEdit, FaTrash, FaPlus, FaChevronLeft, FaChevronRight,
+  FaImage, FaUpload, FaTimes
 } from 'react-icons/fa';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import toast from 'react-hot-toast';
 import Announcements from '../../components/common/Announcements';
-import { getApprovedStoresRequest, getStoreAvailableServicesRequest, getStoreRequest, postReviewRequest} from '../../services/requests/stores';
+import { getApprovedStoresRequest, getStoreAvailableServicesRequest, getStoreRequest, postReviewRequest, postStoreImageRequest } from '../../services/requests/stores';
 import { WeekTimeCards } from '../../components/common/WeekTimeCards';
 import { postServiceRequest } from '../../services/requests/Services';
 import { deleteStoreRequest } from '../../services/requests/Admin';
@@ -30,13 +31,22 @@ export default function StoreDetailPage() {
   const [storeServices, setStoreServices] = useState([]);
   const [availableServices, setAvailableServices] = useState([]);
   const [showServiceModal, setShowServiceModal] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [showAddImageForm, setShowAddImageForm] = useState(false);
+  const [imageData, setImageData] = useState({
+    image_url: '',
+    caption: '',
+    is_primary: false
+  });
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const fileInputRef = useRef(null);
+  const imageFormRef = useRef(null);
 
   const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
     setIsOwner(user?.id != null && user?.id === store?.owner_user_id);
   }, [user, store]);
-
 
   useEffect(() => {
     if (store && isOwner) {
@@ -48,6 +58,33 @@ export default function StoreDetailPage() {
     fetchStoreDetails();
   }, [id]);
 
+  // Reset image index when store changes
+  useEffect(() => {
+    setCurrentImageIndex(0);
+  }, [store?.images]);
+
+  // Handle click outside to close the image form
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (imageFormRef.current && !imageFormRef.current.contains(event.target)) {
+        // Check if the click is on the "Add Image" button
+        if (event.target.closest('.store-detail-add-image-btn')) {
+          return;
+        }
+        setShowAddImageForm(false);
+        setImageData({ image_url: '', caption: '', is_primary: false });
+      }
+    };
+
+    if (showAddImageForm) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showAddImageForm]);
+
   const fetchStoreServices = async () => {
     try {
       getStoreAvailableServicesRequest({
@@ -57,7 +94,6 @@ export default function StoreDetailPage() {
           setAvailableServices(data.services || []);
         }
       })
-
     } catch (error) {
       console.error('Failed to fetch services:', error);
     }
@@ -96,7 +132,7 @@ export default function StoreDetailPage() {
       setIsLoading: setSubmitting,
       onSuccess: (_) => {
         setShowReviewForm(false);
-        setReviewData({ rating: 5, title: '', comment: '' });;
+        setReviewData({ rating: 5, title: '', comment: '' });
         fetchStoreDetails();
       }
     });
@@ -112,9 +148,75 @@ export default function StoreDetailPage() {
     })
   };
 
+  // Image slider navigation
+  const goToPreviousImage = () => {
+    setCurrentImageIndex((prevIndex) =>
+      prevIndex === 0 ? store.images.length - 1 : prevIndex - 1
+    );
+  };
+
+  const goToNextImage = () => {
+    setCurrentImageIndex((prevIndex) =>
+      prevIndex === store.images.length - 1 ? 0 : prevIndex + 1
+    );
+  };
+
+  const goToImage = (index) => {
+    setCurrentImageIndex(index);
+  };
+
+  // Handle image upload
+  const handleImageUpload = async (e) => {
+    e.preventDefault();
+
+    if (!imageData.image_url) {
+      toast.error('Please provide an image URL');
+      return;
+    }
+
+    setUploadingImage(true);
+
+    postStoreImageRequest({
+      id: id, 
+      body: {
+        image_url: imageData.image_url,
+        caption: imageData.caption || '',
+        is_primary: imageData.is_primary
+      },
+      setIsLoading: setUploadingImage,
+      onSuccess: (data) => {
+        toast.success('Image added successfully!');
+        setShowAddImageForm(false);
+        setImageData({
+          image_url: '',
+          caption: '',
+          is_primary: false
+        });
+        fetchStoreDetails();
+      },
+      onFailure: (error) => {
+        toast.error('Failed to add image: ' + error.message);
+      }
+    });
+  };
+
+  const handleFileSelect = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      toast.info('Please enter the image URL in the field below');
+    }
+  };
+
+  const closeImageForm = () => {
+    setShowAddImageForm(false);
+    setImageData({ image_url: '', caption: '', is_primary: false });
+  };
+
   if (loading) return <LoadingSpinner />;
   if (!store) return null;
 
+  // Get images array, default to empty array
+  const images = store.images || [];
 
   return (
     <div className="store-detail">
@@ -126,26 +228,169 @@ export default function StoreDetailPage() {
         {/* Main Content */}
         <div className="store-detail-main">
           <div className="store-detail-card">
-            <div className="store-detail-image">
-              {store.images && store.images.length > 0 ? (
-                <img src={store.images[0]?.image_url} alt={store.name} />
+            {/* Image Slider Section */}
+            <div className="store-detail-image-slider">
+              {images.length > 0 ? (
+                <>
+                  <div className="store-detail-image-container">
+                    <img
+                      src={images[currentImageIndex]?.image_url}
+                      alt={images[currentImageIndex]?.caption || store.name}
+                      className="store-detail-slider-image"
+                    />
+
+                    {/* Image Navigation Arrows */}
+                    {images.length > 1 && (
+                      <>
+                        <button
+                          onClick={goToPreviousImage}
+                          className="store-detail-slider-arrow store-detail-slider-arrow-left"
+                        >
+                          <FaChevronLeft />
+                        </button>
+                        <button
+                          onClick={goToNextImage}
+                          className="store-detail-slider-arrow store-detail-slider-arrow-right"
+                        >
+                          <FaChevronRight />
+                        </button>
+                      </>
+                    )}
+
+                    {/* Image Counter and Caption */}
+                    <div className="store-detail-image-counter">
+                      {images.length > 1 && (
+                        <span>{currentImageIndex + 1} / {images.length}</span>
+                      )}
+                      {images[currentImageIndex]?.caption && (
+                        <span className="store-detail-image-caption">
+                          {images[currentImageIndex].caption}
+                        </span>
+                      )}
+                      {images[currentImageIndex]?.is_primary && (
+                        <span className="store-detail-image-primary-badge">Primary</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Thumbnail Navigation */}
+                  {images.length > 1 && (
+                    <div className="store-detail-thumbnails">
+                      {images.map((image, index) => (
+                        <div
+                          key={index}
+                          className={`store-detail-thumbnail ${index === currentImageIndex ? 'active' : ''}`}
+                          onClick={() => goToImage(index)}
+                        >
+                          <img src={image.image_url} alt={image.caption || `Image ${index + 1}`} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
               ) : (
                 <div className="store-detail-image-placeholder">
-                  {store.name}
+                  <FaImage className="store-detail-placeholder-icon" />
+                  <span>{store.name}</span>
                 </div>
               )}
 
+              {/* Owner Actions - Add Image Button */}
               {isOwner && (
                 <div className="store-detail-actions">
+                  <button
+                    onClick={() => setShowAddImageForm(!showAddImageForm)}
+                    className="store-detail-action-btn"
+                  >
+                    <FaPlus color="var(--success-500)" />
+                  </button>
                   <Link to={`/edit-store/${id}`} className="store-detail-action-btn">
-                    <FaEdit className="text-blue-600" />
+                    <FaEdit color="var(--info-500)" />
                   </Link>
                   <button onClick={handleDeleteStore} className="store-detail-action-btn">
-                    <FaTrash className="text-red-600" />
+                    <FaTrash color="var(--error-500)" />
                   </button>
+                  {/* </div>
+                <div className="store-detail-image-actions"> */}
                 </div>
               )}
             </div>
+
+            {/* Floated Add Image Form */}
+            {showAddImageForm && isOwner && (
+              <div className="store-detail-add-image-overlay">
+                <div className="store-detail-add-image-form" ref={imageFormRef}>
+                  <div className="store-detail-add-image-header">
+                    <h3 className="store-detail-add-image-title">Add New Image</h3>
+                    <button
+                      onClick={closeImageForm}
+                      className="store-detail-add-image-close"
+                    >
+                      <FaTimes />
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleImageUpload}>
+                    <div className="form-group">
+                      <label className="form-label">Image URL *</label>
+                      <input
+                        type="url"
+                        value={imageData.image_url}
+                        onChange={(e) => setImageData({ ...imageData, image_url: e.target.value })}
+                        className="form-input"
+                        placeholder="https://example.com/image.jpg"
+                        required
+                      />
+                      <small className="form-text">
+                        Enter a direct URL to your image (supports JPG, PNG, GIF)
+                      </small>
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">Caption (Optional)</label>
+                      <input
+                        type="text"
+                        value={imageData.caption}
+                        onChange={(e) => setImageData({ ...imageData, caption: e.target.value })}
+                        className="form-input"
+                        placeholder="Brief description of the image"
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">
+                        <input
+                          type="checkbox"
+                          checked={imageData.is_primary}
+                          onChange={(e) => setImageData({ ...imageData, is_primary: e.target.checked })}
+                        />
+                        Set as Primary Image
+                      </label>
+                      <small className="form-text">
+                        The primary image will be displayed first in the slider
+                      </small>
+                    </div>
+
+                    <div className="store-detail-add-image-actions">
+                      <button
+                        type="submit"
+                        disabled={uploadingImage}
+                        className="btn btn-primary"
+                      >
+                        {uploadingImage ? 'Uploading...' : 'Upload Image'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={closeImageForm}
+                        className="btn btn-secondary"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
 
             <div className="store-detail-content">
               <div className="store-detail-header">
@@ -168,8 +413,9 @@ export default function StoreDetailPage() {
                 <div className="store-detail-info-item">
                   <FaMapMarkerAlt className="store-detail-info-icon" />
                   <div>
-                    <p className="store-detail-info-label">Address</p>
-                    <p className="store-detail-info-value">{store.address}</p>
+                    <span className="store-detail-info-label">Address</span>
+                    <br />
+                    <span className="store-detail-info-value">{store.address}</span>
                   </div>
                 </div>
 
@@ -177,8 +423,13 @@ export default function StoreDetailPage() {
                   <div className="store-detail-info-item">
                     <FaPhone className="store-detail-info-icon" />
                     <div>
-                      <p className="store-detail-info-label">Phone</p>
-                      <p className="store-detail-info-value">{store.contact_phone}</p>
+                      <span className="store-detail-info-label">Phone</span>
+                      <br />
+                      <span className="store-detail-info-value">
+                        <a href={`tel:${store.contact_phone}`}>
+                          {store.contact_phone}
+                        </a>
+                      </span>
                     </div>
                   </div>
                 )}
@@ -187,8 +438,13 @@ export default function StoreDetailPage() {
                   <div className="store-detail-info-item">
                     <FaEnvelope className="store-detail-info-icon" />
                     <div>
-                      <p className="store-detail-info-label">Email</p>
-                      <p className="store-detail-info-value">{store.contact_email}</p>
+                      <span className="store-detail-info-label">Email</span>
+                      <br />
+                      <span className="store-detail-info-value">
+                        <a href={`mailto:${store.contact_email}`}>
+                          {store.contact_email}
+                        </a>
+                      </span>
                     </div>
                   </div>
                 )}
@@ -197,12 +453,13 @@ export default function StoreDetailPage() {
                   <div className="store-detail-info-item">
                     <FaGlobe className="store-detail-info-icon" />
                     <div>
-                      <p className="store-detail-info-label">Website</p>
-                      <p className="store-detail-info-value">
+                      <span className="store-detail-info-label">Website</span>
+                      <br />
+                      <span className="store-detail-info-value">
                         <a href={store.website} target="_blank" rel="noopener noreferrer">
                           {store.website}
                         </a>
-                      </p>
+                      </span>
                     </div>
                   </div>
                 )}
@@ -211,7 +468,8 @@ export default function StoreDetailPage() {
                   <div className="store-detail-info-item" style={{ gridColumn: '1 / -1' }}>
                     <FaClock className="store-detail-info-icon" />
                     <div>
-                      <p className="store-detail-info-label">Working Hours</p>
+                      <span className="store-detail-info-label">Working Hours</span>
+                      <br />
                       <pre className="store-detail-info-value" style={{ whiteSpace: 'pre-wrap', fontSize: '0.75rem' }}>
                         <WeekTimeCards
                           data={store.working_hours}
@@ -358,6 +616,7 @@ export default function StoreDetailPage() {
                 <div className="store-detail-sidebar-stats">
                   <p>Store Views: {store.view_count || 0}</p>
                   <p>Total Reviews: {store.reviews.length || 0}</p>
+                  <p>Total Images: {images.length}</p>
                 </div>
               </>
             ) : (

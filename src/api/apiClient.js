@@ -24,11 +24,35 @@ class ApiClient {
 
     // Request interceptor to add token
     this.client.interceptors.request.use(
-      (config) => {
+      async (config) => {
         const token = localStorage.getItem('token');
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
+
+        // Add client IP (if available)
+        try {
+          const ip = await this._getClientIP();
+          if (ip) {
+            config.headers['x-client-ip'] = ip;
+            // Also send as query param if needed
+            // config.params = {
+            //   ...config.params,
+            //   clientIP: ip
+            // };
+          }
+        } catch (error) {
+          console.warn('Could not get client IP:', error);
+        }
+
+        // Add device info
+        config.headers['x-device-info'] = JSON.stringify({
+          userAgent: navigator.userAgent,
+          platform: navigator.platform,
+          language: navigator.language,
+          screenResolution: `${window.screen.width}x${window.screen.height}`,
+          timestamp: new Date().toISOString()
+        });
         return config;
       },
       (error) => {
@@ -48,6 +72,81 @@ class ApiClient {
         return Promise.reject(error);
       }
     );
+  }
+
+  /**
+   * Get client IP using multiple methods
+   * @returns {Promise<string|null>}
+   * @private
+   */
+  async _getClientIP() {
+    try {
+      // Method 1: Use a free IP service
+      const response = await axios.get('https://api.ipify.org?format=json', {
+        timeout: 3000
+      });
+      return response.data.ip;
+    } catch (error) {
+      // Method 2: Use WebRTC to get local IP (may not work in all browsers)
+      try {
+        const ip = await this._getLocalIPViaWebRTC();
+        if (ip) return ip;
+      } catch (webrtcError) {
+        console.warn('WebRTC IP detection failed:', webrtcError);
+      }
+
+      // Method 3: Use a backup service
+      try {
+        const response = await axios.get('https://api.ipapi.co/json/', {
+          timeout: 3000
+        });
+        return response.data.ip;
+      } catch (backupError) {
+        console.warn('Backup IP service failed:', backupError);
+      }
+
+      return null;
+    }
+  }
+
+  /**
+   * Get local IP using WebRTC
+   * @returns {Promise<string|null>}
+   * @private
+   */
+  _getLocalIPViaWebRTC() {
+    return new Promise((resolve) => {
+      try {
+        const pc = new (window.RTCPeerConnection ||
+          window.webkitRTCPeerConnection ||
+          window.mozRTCPeerConnection)();
+
+        pc.createDataChannel('');
+        pc.createOffer()
+          .then(offer => pc.setLocalDescription(offer))
+          .catch(() => resolve(null));
+
+        pc.onicecandidate = (ice) => {
+          if (!ice || !ice.candidate || !ice.candidate.candidate) return;
+
+          const candidate = ice.candidate.candidate;
+          const ipRegex = /([0-9]{1,3}\.){3}[0-9]{1,3}/;
+          const ipMatch = candidate.match(ipRegex);
+
+          if (ipMatch) {
+            pc.close();
+            resolve(ipMatch[0]);
+          }
+        };
+
+        setTimeout(() => {
+          pc.close();
+          resolve(null);
+        }, 3000);
+      } catch (error) {
+        resolve(null);
+      }
+    });
   }
 
   /**
@@ -252,6 +351,31 @@ class ApiClient {
    */
   _validUserData(userData) {
     return userData && Object.keys(userData).length > 0;
+  }
+
+  /**
+ * Retry failed requests due to rate limiting
+ * @param {Function} requestFn - The request function to retry
+ * @param {number} maxRetries - Maximum number of retries
+ * @returns {Promise}
+ */
+  async retryOnRateLimit(requestFn, maxRetries = 3) {
+    let lastError;
+    for (let i = 0; i < maxRetries; i++) {
+      try {
+        return await requestFn();
+      } catch (error) {
+        lastError = error;
+        if (error.response?.status === 429) {
+          const retryAfter = error.response?.data?.retryAfter || 1;
+          console.log(`Rate limited. Retry ${i + 1}/${maxRetries} after ${retryAfter}s`);
+          await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
+          continue;
+        }
+        throw error;
+      }
+    }
+    throw lastError;
   }
 
 }

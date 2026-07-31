@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaStar, FaMapMarkerAlt, FaStore } from 'react-icons/fa';
 import { DynamicIcon } from '../ui/DynamicIcon';
+import { formatRating } from '../../utils/helpers';
 
 export default function StoreCard({ store }) {
   const {
@@ -30,12 +31,12 @@ export default function StoreCard({ store }) {
         )}
 
         {/* Rating badge */}
-        {rating_avg > 0 && (
+        {parseFloat(rating_avg) > 0 && (
           <div className="store-card-badge">
             <FaStar />
-            <span>{Math.round(rating_avg, 2)}</span>
+            <span>{formatRating(rating_avg)}</span>
             <span style={{ fontWeight: 'normal', opacity: 0.6 }}>
-              ({Math.round(rating_count, 2)})
+              ({rating_count})
             </span>
           </div>
         )}

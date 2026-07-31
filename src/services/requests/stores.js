@@ -35,3 +35,8 @@ export const postReviewRequest = createPostRequest({
     ifSuccess: (_) => toast.success('Review submitted successfully!'),
     ifFailure: (error) => toast.error(error?.data?.message || 'Failed to submit review')
 });
+export const postStoreImageRequest = createPostRequest({
+    endPoint: "/stores/:id/images",
+    ifSuccess: (_) => toast.success('Image added successfully!'),
+    ifFailure: (error) => toast.error(error?.data?.message || 'Failed to add image')
+});
