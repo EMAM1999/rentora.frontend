@@ -65,7 +65,7 @@ export default function SearchStores({
             // ||
             // !equalNumbers(location?.lng, oldSearchFilters?.lng)
             ;
-        
+
         setEnableSearch(() => x);
     }, [location, searchFilters]);
 
@@ -106,10 +106,11 @@ export default function SearchStores({
 
     const triggerSearch = useCallback((filtersToUse) => {
         const searchParams = {
+            limit: 12,
+            page: 1,
             ...filtersToUse,
             ...(location && enableDistanceFilter ? { lat: location?.lat, lng: location?.lng } : {})
         };
-
         getApprovedStoresRequest({
             body: searchParams,
             setIsLoading: onLoading,
