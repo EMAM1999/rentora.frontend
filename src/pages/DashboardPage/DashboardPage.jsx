@@ -159,7 +159,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="dashboard-store-content">
                   <h3 className="dashboard-store-name">{store.name}</h3>
-                  <p className="dashboard-store-type">{store.store_type}</p>
+                  <p className="dashboard-store-type">{store.type_name}</p>
                   <div className="dashboard-store-meta">
                     <span><FaEye /> {store.view_count || 0}</span>
                     <span><FaStar /> {formatRating(store.rating_avg)} ({store.rating_count || 0})</span>

@@ -29,20 +29,21 @@ export default function StoresPage() {
   const fetchStores = async (searchParams = filters) => {
     try {
       setLoading(true);
-      const params = new URLSearchParams();
-      if (searchParams.search) params.append('search', searchParams.search);
-      if (searchParams.type_id) params.append('type_id', searchParams.type_id);
-      if (searchParams.category_id) params.append('category_id', searchParams.category_id);
-      if (searchParams.sort) params.append('sort', searchParams.sort);
+      const body = {
+        limit: 12,
+        page: pagination.currentPage,
+      };
+      if (searchParams.search) body.search = searchParams.search;
+      if (searchParams.type_id) body.type_id = searchParams.type_id;
+      if (searchParams.category_id) body.category_id = searchParams.category_id;
+      if (searchParams.sort) body.sort = searchParams.sort;
       if (searchParams.lat && searchParams.lng) {
-        params.append('lat', searchParams.lat);
-        params.append('lng', searchParams.lng);
+        body.lat = searchParams.lat;
+        body.lng = searchParams.lng;
       }
-      params.append('limit', 12);
-      params.append('page', pagination.currentPage);
 
       getApprovedStoresRequest({
-        body: params,
+        body,
         setIsLoading: setLoading,
         onSuccess: (data) => {
           setStores(data.stores || []);
@@ -98,8 +99,14 @@ export default function StoresPage() {
           page: pagination.currentPage
         }}
         onLoading={setLoading}
-        onSearch={(data) => setStores(data.stores)}
-        enableCategoryFilter={true}
+        onSearch={(data) => {
+          setPagination((prev) => ({
+            ...prev,
+            currentPage: data.pagination?.currentPage || 1,
+            totalPages: data.pagination?.totalPages || 0,
+            totalItems: data.pagination?.totalItems || 0,
+          }));
+        }} enableCategoryFilter={true}
         enableTypeFilter={true}
         enableOrderFilter={true}
         enableAdding={false}
