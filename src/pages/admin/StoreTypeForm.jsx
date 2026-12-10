@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CustomSelect } from '../../components/ui/CustomSelect';
 import { DynamicIcon } from '../../components/ui/DynamicIcon';
-import { IconPicker } from 'react-fa-icon-picker';
+import { IconPicker } from 'react-fa-icon-picker-alen';
 
 export function StoreTypeForm({ initialData, categories, onSubmit, onCancel }) {
     const [formData, setFormData] = useState({
