@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation, useMatch } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { FaGooglePlusSquare, FaMap, FaServer, FaServicestack } from 'react-icons/fa';
 import {
   FaStore,
   FaUser,
@@ -15,7 +14,8 @@ import {
   FaTimes,
   FaChevronDown,
   FaServicestack,
-  FaPlus
+  FaPlus,
+  FaMap
 } from 'react-icons/fa';
 import logo from '../../assets/images/logo2.png';
 import useModules from '../../hooks/useModules';
@@ -233,19 +233,43 @@ const ServicesLink = ({ classNames, onClick }) => {
 const ModulesMenu = () => {
   const [open, setOpen] = React.useState(false);
   const { modules } = useModules();
+
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    const onClick = (e) => {
+      if (!e.target.closest('.dropdown-container')) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('click', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onClick);
+    };
+  }, [open]);
+
   if (!modules.length) return null;
+
   return (
     <div className="dropdown-container">
       <button
+        type="button"
         className={`navbar-link navbar-dropdown-btn ${open ? 'navbar-link-active' : ''}`}
         onClick={() => setOpen((v) => !v)}
+        aria-haspopup="true"
+        aria-expanded={open}
       >
         <FaServicestack /> Modules <FaChevronDown className="dropdown-icon" />
       </button>
       {open && (
-        <div className="navbar-dropdown-menu">
+        <div className="navbar-dropdown-menu open">
           {modules.map((mod) => (
-            <Link key={mod.id} to={mod.route} className="navbar-dropdown-item" onClick={() => setOpen(false)}>
+            <Link
+              key={mod.id}
+              to={mod.route}
+              className="navbar-dropdown-item"
+              onClick={() => setOpen(false)}
+            >
               {mod.label}
             </Link>
           ))}

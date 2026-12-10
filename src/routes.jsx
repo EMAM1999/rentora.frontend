@@ -8,6 +8,7 @@ import Layout from './components/layout/Layout';
 import { Footer } from './components/common/Footer';
 import AuthPage from './pages/auth/AuthPage';
 import useModules from './hooks/useModules';
+import ContentSpinner from './components/ui/ContentSpinner';
 
 // Lazy load pages
 const HomePage = lazy(() => import('./pages/HomePage/HomePage'));
@@ -65,7 +66,7 @@ export function AppRoutes() {
                   key={mod.id}
                   path={mod.route.replace(/^\//, '')}
                   element={
-                    <Suspense fallback={<LoadingSpinner />}>
+                    <Suspense fallback={<ContentSpinner />}>
                       <ModulePage />
                     </Suspense>
                   }
