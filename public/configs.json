@@ -27,5 +27,71 @@
     "pagination": {
       "itemsPerPage": 12
     }
+  },
+  "modules": {
+    "inventory": {
+      "label": "Inventory",
+      "label_ar": "المخزون",
+      "typeSlugs": [
+        "boutique",
+        "department-store",
+        "supermarket",
+        "bookstore",
+        "electronics-store",
+        "pharmacy"
+      ],
+      "route": "/modules/inventory",
+      "icon": "FaBoxes",
+      "default": true
+    },
+    "invoices": {
+      "label": "Invoices",
+      "label_ar": "الفواتير",
+      "typeSlugs": [
+        "boutique",
+        "department-store",
+        "supermarket",
+        "bookstore",
+        "electronics-store",
+        "restaurant",
+        "cafe",
+        "fast-food",
+        "bakery",
+        "food-court"
+      ],
+      "route": "/modules/invoices",
+      "icon": "FaFileInvoice",
+      "default": true
+    },
+    "appointments": {
+      "label": "Appointments",
+      "label_ar": "المواعيد",
+      "typeSlugs": [
+        "clinic",
+        "dental-clinic",
+        "physical-therapy",
+        "mental-health-center",
+        "hospital",
+        "university-hospital",
+        "laboratory"
+      ],
+      "route": "/modules/appointments",
+      "icon": "FaCalendarAlt",
+      "default": true
+    },
+    "students": {
+      "label": "Students",
+      "label_ar": "الطلاب",
+      "typeSlugs": [
+        "university",
+        "college",
+        "high-school",
+        "training-center",
+        "language-school"
+      ],
+      "route": "/modules/students",
+      "icon": "FaUserGraduate",
+      "default": true
+    }
   }
 }

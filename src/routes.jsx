@@ -7,6 +7,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import Layout from './components/layout/Layout';
 import { Footer } from './components/common/Footer';
 import AuthPage from './pages/auth/AuthPage';
+import useModules from './hooks/useModules';
 
 // Lazy load pages
 const HomePage = lazy(() => import('./pages/HomePage/HomePage'));
@@ -26,6 +27,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage/NotFoundPage'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 
 export function AppRoutes() {
+  const { modules: enabledModules } = useModules();
   return (
     <Suspense fallback={<LoadingSpinner />}>
       <Routes>
@@ -56,6 +58,16 @@ export function AppRoutes() {
             <Route path="/edit-store/:id" element={<EditStorePage />} />
             <Route path="/chat/:storeId?" element={<ChatPage />} />
             <Route path="/analytics/:storeId?" element={<AnalyticsPage />} />
+            {enabledModules.map((mod) => {
+              const ModulePage = lazy(() => import(`./modules/${mod.id}/ModulePage.jsx`));
+              return (
+                <Route
+                  key={mod.id}
+                  path={mod.route.replace(/^\//, '')}
+                  element={<ModulePage />}
+                />
+              );
+            })}
           </Route>
         </Route>
 

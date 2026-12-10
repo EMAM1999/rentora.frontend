@@ -17,9 +17,11 @@ import {
   FaPlus
 } from 'react-icons/fa';
 import logo from '../../assets/images/logo2.png';
+import useModules from '../../hooks/useModules';
 
 export function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const { modules } = useModules();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -80,6 +82,11 @@ export function Navbar() {
                     <ChatLink classNames="navbar-dropdown-item" />
                     <AnalyticsLink classNames="navbar-dropdown-item" />
                     <ServicesLink classNames="navbar-dropdown-item" />
+                    {isAuthenticated && (
+                      <div className="navbar-desktop">
+                        <ModulesMenu />
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -166,6 +173,9 @@ export function Navbar() {
               <ChatLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
               <AnalyticsLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
               <ServicesLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
+              <div className="navbar-desktop">
+                <ModulesMenu />
+              </div>
               <Seperator />
               <LogoutLink classNames="navbar-mobile-logout" onClick={handleLogout} />
             </>
@@ -219,6 +229,30 @@ const ServicesLink = ({ classNames, onClick }) => {
     </Link>
   </>
 }
+const ModulesMenu = () => {
+  const [open, setOpen] = React.useState(false);
+  const { modules } = useModules();
+  if (!modules.length) return null;
+  return (
+    <div className="dropdown-container">
+      <button
+        className={`navbar-link navbar-dropdown-btn ${open ? 'navbar-link-active' : ''}`}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <FaServicestack /> Modules <FaChevronDown className="dropdown-icon" />
+      </button>
+      {open && (
+        <div className="navbar-dropdown-menu">
+          {modules.map((mod) => (
+            <Link key={mod.id} to={mod.route} className="navbar-dropdown-item" onClick={() => setOpen(false)}>
+              {mod.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 
 
