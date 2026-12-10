@@ -7,54 +7,60 @@ let cachedStores = null;
 let cachedForUserId = null;
 
 export function useActiveStore() {
-    const { user, isAuthenticated } = useAuth();
-    const [stores, setStores] = useState(cachedForUserId === user?.id ? cachedStores : null);
-    const [loading, setLoading] = useState(!stores);
-    const [activeStoreId, setActiveStoreId] = useState(
-        () => localStorage.getItem(ACTIVE_STORE_KEY) || null
-    );
+  const { user, isAuthenticated, token } = useAuth();
+  const [stores, setStores] = useState(
+    cachedForUserId && cachedForUserId === user?.id ? cachedStores : null
+  );
+  const [loading, setLoading] = useState(!stores);
+  const [activeStoreId, setActiveStoreId] = useState(
+    () => localStorage.getItem(ACTIVE_STORE_KEY) || null
+  );
 
-    useEffect(() => {
-        if (!isAuthenticated) {
-            cachedStores = null;
-            cachedForUserId = null;
-            setStores([]);
-            setLoading(false);
-            return;
-        }
-        if (cachedForUserId === user?.id && cachedStores) {
-            setStores(cachedStores);
-            setLoading(false);
-            return;
-        }
-        setLoading(true);
-        getMyStoresRequest({
-            setIsLoading: setLoading,
-            onSuccess: (data) => {
-                cachedStores = data.stores || [];
-                cachedForUserId = user?.id;
-                setStores(cachedStores);
-            },
-            onFailure: () => setStores([]),
-        });
-    }, [isAuthenticated, user?.id]);
+  useEffect(() => {
+    if (!isAuthenticated) {
+      cachedStores = null;
+      cachedForUserId = null;
+      setStores([]);
+      setLoading(false);
+      return;
+    }
 
-    const activeStore = useMemo(() => {
-        if (!stores || !stores.length) return null;
-        const saved = stores.find((s) => String(s.id) === String(activeStoreId));
-        return saved || stores[0];
-    }, [stores, activeStoreId]);
+    if (cachedForUserId === user?.id && cachedStores) {
+      setStores(cachedStores);
+      setLoading(false);
+      return;
+    }
 
-    const setActiveStore = (storeId) => {
-        setActiveStoreId(String(storeId));
-        localStorage.setItem(ACTIVE_STORE_KEY, String(storeId));
-    };
+    setLoading(true);
+    getMyStoresRequest({
+      setIsLoading: setLoading,
+      onSuccess: (data) => {
+        cachedStores = data.stores || [];
+        cachedForUserId = user?.id;
+        setStores(cachedStores);
+      },
+      onFailure: () => {
+        setStores([]);
+      },
+    });
+  }, [isAuthenticated, user?.id, token]);
 
-    return {
-        stores: stores || [],
-        activeStore,
-        tenantType: getTenantType(activeStore),
-        loading,
-        setActiveStore,
-    };
+  const activeStore = useMemo(() => {
+    if (!stores || !stores.length) return null;
+    const saved = stores.find((s) => String(s.id) === String(activeStoreId));
+    return saved || stores[0];
+  }, [stores, activeStoreId]);
+
+  const setActiveStore = (storeId) => {
+    setActiveStoreId(String(storeId));
+    localStorage.setItem(ACTIVE_STORE_KEY, String(storeId));
+  };
+
+  return {
+    stores: stores || [],
+    activeStore,
+    tenantType: getTenantType(activeStore),
+    loading,
+    setActiveStore,
+  };
 }

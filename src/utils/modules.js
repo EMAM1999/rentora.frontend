@@ -5,7 +5,10 @@ export const getTenantType = (store) => store?.type_slug ?? null;
 
 export const getModulesPrefs = () => {
   try {
-    return JSON.parse(localStorage.getItem(MODULES_PREFS_KEY) || '{}');
+    const raw = localStorage.getItem(MODULES_PREFS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return typeof parsed === 'object' && parsed !== null ? parsed : {};
   } catch {
     return {};
   }
@@ -14,15 +17,19 @@ export const getModulesPrefs = () => {
 export const setModulePref = (moduleId, enabled) => {
   const prefs = getModulesPrefs();
   prefs[moduleId] = !!enabled;
-  localStorage.setItem(MODULES_PREFS_KEY, JSON.stringify(prefs));
+  try {
+    localStorage.setItem(MODULES_PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // ignore quota errors — pref will just revert next read
+  }
 };
 
 export const resolveEnabledModules = (catalog = {}, tenantType = null, prefs = {}) => {
-  if (!tenantType) return [];
+  if (!tenantType || typeof catalog !== 'object') return [];
   return Object.entries(catalog)
-    .filter(([_, mod]) => Array.isArray(mod?.typeSlugs) && mod.typeSlugs.includes(tenantType))
+    .filter(([, mod]) => Array.isArray(mod?.typeSlugs) && mod.typeSlugs.includes(tenantType))
     .filter(([id, mod]) => {
-      if (Object.prototype.hasOwnProperty.call(prefs, id)) return prefs[id];
+      if (Object.prototype.hasOwnProperty.call(prefs, id)) return prefs[id] !== false;
       return mod.default !== false;
     })
     .map(([id, mod]) => ({ id, ...mod }));

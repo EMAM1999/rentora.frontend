@@ -45,4 +45,20 @@ describe('utils/modules', () => {
     expect(resolveEnabledModules(catalog, 'clinic', {})).toHaveLength(1);
     expect(resolveEnabledModules(catalog, 'clinic', { inventory: false })).toHaveLength(0);
   });
+  it('getModulesPrefs handles corrupted JSON', () => {
+    localStorage.setItem(MODULES_PREFS_KEY, 'not-json');
+    expect(getModulesPrefs()).toEqual({});
+  });
+
+  it('getModulesPrefs handles JSON null', () => {
+    localStorage.setItem(MODULES_PREFS_KEY, 'null');
+    expect(getModulesPrefs()).toEqual({});
+  });
+
+  it('resolveEnabledModules treats a non-false pref as enabled', () => {
+    const catalog = { inventory: { typeSlugs: ['clinic'], default: true } };
+    expect(resolveEnabledModules(catalog, 'clinic', { inventory: 0 })).toHaveLength(0);
+    expect(resolveEnabledModules(catalog, 'clinic', { inventory: null })).toHaveLength(1);
+    expect(resolveEnabledModules(catalog, 'clinic', { inventory: 'x' })).toHaveLength(1);
+  });
 });

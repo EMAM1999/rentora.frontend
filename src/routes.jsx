@@ -64,7 +64,11 @@ export function AppRoutes() {
                 <Route
                   key={mod.id}
                   path={mod.route.replace(/^\//, '')}
-                  element={<ModulePage />}
+                  element={
+                    <Suspense fallback={<LoadingSpinner />}>
+                      <ModulePage />
+                    </Suspense>
+                  }
                 />
               );
             })}

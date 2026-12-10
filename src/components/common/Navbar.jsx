@@ -14,10 +14,12 @@ import {
   FaBars,
   FaTimes,
   FaChevronDown,
+  FaServicestack,
   FaPlus
 } from 'react-icons/fa';
 import logo from '../../assets/images/logo2.png';
 import useModules from '../../hooks/useModules';
+import StoreSelector from './StoreSelector';
 
 export function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
@@ -94,6 +96,7 @@ export function Navbar() {
 
             {isAuthenticated ? (
               <div className="navbar-user-section">
+                <StoreSelector />
                 <div className="dropdown-container">
                   <button
                     className="navbar-user navbar-dropdown-btn"
@@ -154,16 +157,14 @@ export function Navbar() {
           {isAdmin &&
             <AdminDashboardLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
           }
-          {isAuthenticated ? (
+          {isAuthenticated &&
             <>
+              <StoreSelector />
               <DashboardLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
               <ProfileLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
               <Seperator />
             </>
-          ) : (
-            <>
-            </>
-          )}
+          }
 
           <MapLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
           <StoresLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
