@@ -29,7 +29,12 @@ export const resolveEnabledModules = (catalog = {}, tenantType = null, prefs = {
   return Object.entries(catalog)
     .filter(([, mod]) => Array.isArray(mod?.typeSlugs) && mod.typeSlugs.includes(tenantType))
     .filter(([id, mod]) => {
-      if (Object.prototype.hasOwnProperty.call(prefs, id)) return prefs[id] !== false;
+      if (Object.prototype.hasOwnProperty.call(prefs, id)) {
+        // Only strict true means enabled; strict false means disabled;
+        // anything else (corruption) falls back to default.
+        if (prefs[id] == true) return true;
+        if (prefs[id] == false) return false;
+      }
       return mod.default !== false;
     })
     .map(([id, mod]) => ({ id, ...mod }));

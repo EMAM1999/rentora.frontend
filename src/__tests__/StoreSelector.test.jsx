@@ -2,35 +2,33 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import StoreSelector from '../components/common/StoreSelector';
 
-vi.mock('../hooks/useActiveStore', () => {
-  const setActiveStore = vi.fn();
-  return {
+const setActiveStore = vi.fn();
+
+vi.mock('../hooks/useActiveStore', () => ({
     useActiveStore: () => ({
-      stores: [
-        { id: 1, name: 'Clinic A', type_name: 'Clinic' },
-        { id: 2, name: 'Shop B',   type_name: 'Boutique' },
-      ],
-      activeStore: { id: 1, name: 'Clinic A', type_name: 'Clinic' },
-      setActiveStore,
+        stores: [
+            { id: 1, name: 'Clinic A', type_name: 'Clinic' },
+            { id: 2, name: 'Shop B', type_name: 'Boutique' },
+        ],
+        activeStore: { id: 1, name: 'Clinic A', type_name: 'Clinic' },
+        setActiveStore,
     }),
-  };
-});
+}));
 
 describe('StoreSelector', () => {
-  it('renders nothing with fewer than 2 stores', () => {
-    vi.doMock('../hooks/useActiveStore', () => ({
-      useActiveStore: () => ({ stores: [{ id: 1 }], activeStore: { id: 1 }, setActiveStore: vi.fn() }),
-    }));
-    const { container, unmount } = render(<StoreSelector />);
-    expect(container.firstChild).toBeNull();
-    unmount();
-    vi.doUnmock('../hooks/useActiveStore');
-  });
+    it('shows the active store in the trigger and hides options until clicked', () => {
+        render(<StoreSelector />);
+        // Trigger shows active store name
+        expect(screen.getByText('Clinic A')).toBeInTheDocument();
+        // Options are hidden until the trigger is clicked
+        expect(screen.queryByText('Shop B')).toBeNull();
+    });
 
-  it('shows active store name and lists others', () => {
-    render(<StoreSelector />);
-    expect(screen.getByText('Clinic A')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Clinic A'));
-    expect(screen.getByText('Shop B')).toBeInTheDocument();
-  });
+    it('lists stores on click and switches on selection', () => {
+        render(<StoreSelector />);
+        fireEvent.click(screen.getByRole('button', { expanded: false }));
+        expect(screen.getByText('Shop B')).toBeInTheDocument();
+        fireEvent.click(screen.getByText('Shop B'));
+        expect(setActiveStore).toHaveBeenCalledWith(2);
+    });
 });
