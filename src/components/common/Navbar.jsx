@@ -171,9 +171,7 @@ export function Navbar() {
               <ChatLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
               <AnalyticsLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
               <ServicesLink classNames="navbar-mobile-item" onClick={() => setIsMenuOpen(false)} />
-              <div className="navbar-desktop">
-                <ModulesMenu />
-              </div>
+              <ModulesMenu variant="mobile" onNavigate={() => setIsMenuOpen(false)} />
               <Seperator />
               <LogoutLink classNames="navbar-mobile-logout" onClick={handleLogout} />
             </>
@@ -227,7 +225,7 @@ const ServicesLink = ({ classNames, onClick }) => {
     </Link>
   </>
 }
-const ModulesMenu = () => {
+const ModulesMenu = ({ variant = 'desktop', onNavigate }) => {
   const [open, setOpen] = React.useState(false);
   const { modules } = useModules();
 
@@ -247,6 +245,28 @@ const ModulesMenu = () => {
 
   if (!modules.length) return null;
 
+  // Mobile: render as a flat list of links (drawer is already scrollable)
+  if (variant === 'mobile') {
+    return (
+      <div className="navbar-mobile-group">
+        <div className="navbar-mobile-group-label">
+          <FaServicestack /> Modules
+        </div>
+        {modules.map((mod) => (
+          <Link
+            key={mod.id}
+            to={mod.route}
+            className="navbar-mobile-item"
+            onClick={() => { setOpen(false); onNavigate?.(); }}
+          >
+            {mod.label}
+          </Link>
+        ))}
+      </div>
+    );
+  }
+
+  // Desktop: dropdown
   return (
     <div className="dropdown-container">
       <button
@@ -275,8 +295,6 @@ const ModulesMenu = () => {
     </div>
   );
 };
-
-
 
 const ChatLink = ({ classNames, onClick }) => {
   return <>

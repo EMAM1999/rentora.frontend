@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../contexts/AuthContext', () => ({
@@ -32,32 +32,60 @@ vi.mock('../hooks/useActiveStore', () => ({
 
 import { Navbar } from '../components/common/Navbar';
 
-describe('Navbar ModulesMenu', () => {
-  it('opens the dropdown with the .open class so CSS can show it', () => {
+const getDesktopModulesButton = () => {
+  const container = document.querySelector('.navbar-user-section');
+  return within(container).getByRole('button', { name: /Modules/i });
+};
+
+const getDesktopModulesMenu = () => {
+  const container = document.querySelector('.navbar-user-section');
+  return container.querySelector('.navbar-dropdown-menu');
+};
+
+describe('Navbar ModulesMenu (desktop)', () => {
+  it('opens the dropdown and applies the .open class', () => {
     render(<MemoryRouter><Navbar /></MemoryRouter>);
-    const btn = screen.getByRole('button', { name: /Modules/i });
-    expect(btn).toBeInTheDocument();
+
+    const btn = getDesktopModulesButton();
+    expect(btn).toHaveAttribute('aria-expanded', 'false');
+
     fireEvent.click(btn);
-    // Menu items become visible
-    expect(screen.getByText('Inventory')).toBeInTheDocument();
-    expect(screen.getByText('Invoices')).toBeInTheDocument();
-    // And the container has the .open class
-    const menu = screen.getByText('Inventory').closest('.navbar-dropdown-menu');
+    expect(btn).toHaveAttribute('aria-expanded', 'true');
+
+    const menu = getDesktopModulesMenu();
+    expect(menu).not.toBeNull();
     expect(menu).toHaveClass('open');
+
+    // Use `within` so we don't match the mobile instance
+    expect(within(menu).getByText('Inventory')).toBeInTheDocument();
+    expect(within(menu).getByText('Invoices')).toBeInTheDocument();
   });
 
   it('closes on Escape', () => {
     render(<MemoryRouter><Navbar /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: /Modules/i }));
-    expect(screen.getByText('Inventory')).toBeInTheDocument();
+
+    fireEvent.click(getDesktopModulesButton());
+    expect(getDesktopModulesMenu()).not.toBeNull();
+
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByText('Inventory')).toBeNull();
+    expect(getDesktopModulesMenu()).toBeNull();
   });
 
   it('closes when clicking outside', () => {
     render(<MemoryRouter><Navbar /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: /Modules/i }));
+
+    fireEvent.click(getDesktopModulesButton());
+    expect(getDesktopModulesMenu()).not.toBeNull();
+
     fireEvent.click(document.body);
-    expect(screen.queryByText('Inventory')).toBeNull();
+    expect(getDesktopModulesMenu()).toBeNull();
+  });
+
+  it('mobile drawer also lists modules (separate instance)', () => {
+    render(<MemoryRouter><Navbar /></MemoryRouter>);
+
+    const mobileMenu = document.querySelector('.navbar-mobile-content');
+    expect(within(mobileMenu).getByText('Inventory')).toBeInTheDocument();
+    expect(within(mobileMenu).getByText('Invoices')).toBeInTheDocument();
   });
 });

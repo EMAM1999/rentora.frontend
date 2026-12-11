@@ -25,16 +25,15 @@ export const setModulePref = (moduleId, enabled) => {
 };
 
 export const resolveEnabledModules = (catalog = {}, tenantType = null, prefs = {}) => {
-  if (!tenantType || typeof catalog !== 'object') return [];
+  if (typeof catalog !== 'object') return [];
   return Object.entries(catalog)
-    .filter(([, mod]) => Array.isArray(mod?.typeSlugs) && mod.typeSlugs.includes(tenantType))
+    .filter(([, mod]) => {
+      if (!Array.isArray(mod?.typeSlugs)) return false;
+      if (mod.typeSlugs.includes('*')) return true;
+      return tenantType ? mod.typeSlugs.includes(tenantType) : false;
+    })
     .filter(([id, mod]) => {
-      if (Object.prototype.hasOwnProperty.call(prefs, id)) {
-        // Only strict true means enabled; strict false means disabled;
-        // anything else (corruption) falls back to default.
-        if (prefs[id] == true) return true;
-        if (prefs[id] == false) return false;
-      }
+      if (Object.prototype.hasOwnProperty.call(prefs, id)) return prefs[id] !== false;
       return mod.default !== false;
     })
     .map(([id, mod]) => ({ id, ...mod }));

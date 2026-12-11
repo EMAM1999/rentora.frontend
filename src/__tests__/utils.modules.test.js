@@ -55,10 +55,21 @@ describe('utils/modules', () => {
     expect(getModulesPrefs()).toEqual({});
   });
 
-  it('resolveEnabledModules treats a non-false pref as enabled', () => {
+  it('resolveEnabledModules treats only explicit false as disabled', () => {
     const catalog = { inventory: { typeSlugs: ['clinic'], default: true } };
-    expect(resolveEnabledModules(catalog, 'clinic', { inventory: 0 })).toHaveLength(0);
+
+    // Only `false` disables. Everything else falls back to "enabled".
+    expect(resolveEnabledModules(catalog, 'clinic', { inventory: false })).toHaveLength(0);
+
+    // Non-boolean or corrupted values must NOT hide the module (fail-safe).
+    expect(resolveEnabledModules(catalog, 'clinic', { inventory: 0 })).toHaveLength(1);
     expect(resolveEnabledModules(catalog, 'clinic', { inventory: null })).toHaveLength(1);
     expect(resolveEnabledModules(catalog, 'clinic', { inventory: 'x' })).toHaveLength(1);
-  });
+
+    // Missing key → falls back to `default`.
+    expect(resolveEnabledModules(catalog, 'clinic', {})).toHaveLength(1);
+
+    // Explicit true → enabled.
+    expect(resolveEnabledModules(catalog, 'clinic', { inventory: true })).toHaveLength(1);
+  }); 
 });
