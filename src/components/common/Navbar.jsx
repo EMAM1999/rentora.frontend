@@ -84,11 +84,6 @@ export function Navbar() {
                     <ChatLink classNames="navbar-dropdown-item" />
                     <AnalyticsLink classNames="navbar-dropdown-item" />
                     <ServicesLink classNames="navbar-dropdown-item" />
-                    {isAuthenticated && (
-                      <div className="navbar-desktop">
-                        <ModulesMenu />
-                      </div>
-                    )}
                   </div>
                 )}
               </div>
@@ -96,6 +91,8 @@ export function Navbar() {
 
             {isAuthenticated ? (
               <div className="navbar-user-section">
+                <ModulesMenu />
+
                 <StoreSelector />
                 <div className="dropdown-container">
                   <button
@@ -114,7 +111,7 @@ export function Navbar() {
                     <FaChevronDown className="dropdown-icon" />
                   </button>
                   {openDropdown === 'profile' && (
-                    <div className="navbar-dropdown-menu navbar-dropdown-menu-right">
+                    <div className="navbar-dropdown-menu navbar-dropdown-menu-center">
                       {isAdmin &&
                         <AdminDashboardLink classNames="navbar-dropdown-item" onClick={() => setIsMenuOpen(false)} />
                       }
@@ -262,7 +259,7 @@ const ModulesMenu = () => {
         <FaServicestack /> Modules <FaChevronDown className="dropdown-icon" />
       </button>
       {open && (
-        <div className="navbar-dropdown-menu open">
+        <div className="navbar-dropdown-menu navbar-dropdown-menu-center open">
           {modules.map((mod) => (
             <Link
               key={mod.id}

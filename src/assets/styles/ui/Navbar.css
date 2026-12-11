@@ -359,19 +359,19 @@
 }
 
 /* Right-aligned dropdown (Profile) */
-.navbar-dropdown-menu-right {
+.navbar-dropdown-menu-center {
   left: auto !important;
   right: 0 !important;
   transform: translateX(0) translateY(-10px) !important;
 }
 
-.navbar-dropdown-menu-right::before {
+.navbar-dropdown-menu-center::before {
   left: auto !important;
   right: 20px !important;
   transform: translateX(0) !important;
 }
 
-.navbar-dropdown-menu-right.open {
+.navbar-dropdown-menu-center.open {
   transform: translateX(0) translateY(0) !important;
 }
 
@@ -395,7 +395,7 @@
   animation: dropdownSlideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
 }
 
-.navbar-dropdown-menu-right.open {
+.navbar-dropdown-menu-center.open {
   animation: dropdownSlideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
 }
 
@@ -599,13 +599,13 @@
     transform: translateX(0) translateY(0) !important;
   }
 
-  .navbar-dropdown-menu-right {
+  .navbar-dropdown-menu-center {
     left: 0 !important;
     right: 0 !important;
     transform: translateX(0) translateY(100%) !important;
   }
 
-  .navbar-dropdown-menu-right.open {
+  .navbar-dropdown-menu-center.open {
     transform: translateX(0) translateY(0) !important;
   }
 

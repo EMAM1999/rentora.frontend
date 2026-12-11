@@ -92,6 +92,16 @@
       "route": "/modules/students",
       "icon": "FaUserGraduate",
       "default": true
+    },
+    "backup": {
+      "label": "Backup",
+      "label_ar": "النسخ الاحتياطي",
+      "typeSlugs": [
+        "*"
+      ],
+      "route": "/modules/backup",
+      "icon": "FaDatabase",
+      "default": true
     }
   }
 }
