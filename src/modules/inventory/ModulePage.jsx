@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FaPlus, FaTrash, FaEdit, FaBoxes } from 'react-icons/fa';
+import { FaPlus, FaTrash, FaEdit, FaBoxes, FaTimes } from 'react-icons/fa';
 import useModules from '../../hooks/useModules';
+import ModuleShell from '../../components/modules/ModuleShell';
+import ConfirmButton from '../../components/ui/ConfirmButton';
+import ContentSpinner from '../../components/ui/ContentSpinner';
 import {
   listInventoryItemsRequest,
   createInventoryItemRequest,
@@ -14,23 +17,26 @@ const emptyForm = { name: '', sku: '', category: '', price: '', stock: '' };
 export default function ModulePage() {
   const { activeStore, loading: modulesLoading } = useModules();
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
 
-  const load = () => {
-    if (!activeStore?.id) return;
+  const load = (showInitial = false) => {
+    if (!activeStore?.id) { setInitialLoading(false); return; }
+    if (showInitial) setInitialLoading(true);
     listInventoryItemsRequest({
       storeId: activeStore.id,
-      setIsLoading: setLoading,
       setData: setItems,
       onFailure: () => toast.error('Failed to load inventory'),
     });
+    if (showInitial) setInitialLoading(false);
   };
 
-  useEffect(load, [activeStore?.id]);
+  useEffect(() => { load(true); }, [activeStore?.id]);
 
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  const cancelEdit = () => { setEditingId(null); setForm(emptyForm); };
 
   const submit = (e) => {
     e.preventDefault();
@@ -45,33 +51,28 @@ export default function ModulePage() {
       stock: parseInt(form.stock, 10) || 0,
     };
 
-    const onDone = () => {
-      setForm(emptyForm);
-      setEditingId(null);
-      load();
-    };
+    const done = () => { cancelEdit(); load(); };
 
     if (editingId) {
       updateInventoryItemRequest({
         id: editingId,
         body,
-        setIsLoading: setLoading,
-        onSuccess: () => { toast.success('Item updated'); onDone(); },
+        setIsLoading: setSaving,
+        onSuccess: () => { toast.success('Item updated'); done(); },
         onFailure: () => toast.error('Update failed'),
       });
     } else {
       createInventoryItemRequest({
         storeId: activeStore.id,
         body,
-        setIsLoading: setLoading,
-        onSuccess: () => { toast.success('Item added'); onDone(); },
+        setIsLoading: setSaving,
+        onSuccess: () => { toast.success('Item added'); done(); },
         onFailure: () => toast.error('Create failed'),
       });
     }
   };
 
   const remove = (id) => {
-    if (!window.confirm('Delete this item?')) return;
     deleteInventoryItemRequest({
       id,
       onSuccess: () => { toast.success('Item deleted'); load(); },
@@ -90,25 +91,26 @@ export default function ModulePage() {
     });
   };
 
-  if (modulesLoading) {
-    return <p>Loading module…</p>;
-  }
+  if (modulesLoading) return <ContentSpinner />;
 
   if (!activeStore) {
     return (
-      <div style={{ padding: 32, textAlign: 'center' }}>
-        <FaBoxes size={48} />
-        <h2>No store selected</h2>
-        <p>Select a store to manage its inventory.</p>
-      </div>
+      <ModuleShell title="Inventory">
+        <div className="module-empty">
+          <FaBoxes className="module-empty__icon" />
+          <h2 className="module-empty__title">No store selected</h2>
+          <p className="module-empty__text">Select a store from the top navigation to manage its inventory.</p>
+        </div>
+      </ModuleShell>
     );
   }
 
   return (
-    <div>
-      <h1>Inventory — {activeStore.name}</h1>
-
-      <form onSubmit={submit} className="store-form" style={{ marginBottom: 24 }}>
+    <ModuleShell
+      title={`Inventory — ${activeStore.name}`}
+      subtitle="Items stored locally on this device. Back them up before clearing browser data."
+    >
+      <form onSubmit={submit} className="store-form">
         <div className="form-row">
           <div className="form-group">
             <label>Name *</label>
@@ -133,47 +135,72 @@ export default function ModulePage() {
             <input name="stock" type="number" min="0" value={form.stock} onChange={onChange} />
           </div>
         </div>
-        <div className="form-actions">
+        <div className="module-form-actions">
           {editingId && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => { setEditingId(null); setForm(emptyForm); }}
-            >
-              Cancel
+            <button type="button" className="btn btn-secondary" onClick={cancelEdit}>
+              <FaTimes /> Cancel
             </button>
           )}
-          <button type="submit" className="btn btn-primary" disabled={loading}>
-            <FaPlus /> {editingId ? 'Update' : 'Add item'}
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            <FaPlus /> {editingId ? 'Update item' : 'Add item'}
           </button>
         </div>
       </form>
 
-      {loading && <p>Loading…</p>}
-      {!loading && items.length === 0 && <p>No items yet.</p>}
+      {initialLoading && <ContentSpinner label="Loading inventory…" />}
 
-      {!loading && items.length > 0 && (
-        <table className="table" style={{ width: '100%' }}>
-          <thead>
-            <tr><th>Name</th><th>SKU</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr>
-          </thead>
-          <tbody>
-            {items.map((it) => (
-              <tr key={it.id}>
-                <td>{it.name}</td>
-                <td>{it.sku}</td>
-                <td>{it.category}</td>
-                <td>{it.price}</td>
-                <td>{it.stock}</td>
-                <td>
-                  <button className="btn btn-secondary" onClick={() => startEdit(it)} aria-label="Edit"><FaEdit /></button>
-                  <button className="btn btn-secondary" onClick={() => remove(it.id)} aria-label="Delete"><FaTrash /></button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {!initialLoading && items.length === 0 && (
+        <div className="module-empty">
+          <FaBoxes className="module-empty__icon" />
+          <h2 className="module-empty__title">No items yet</h2>
+          <p className="module-empty__text">Add your first item using the form above.</p>
+        </div>
       )}
-    </div>
+
+      {!initialLoading && items.length > 0 && (
+        <div className="module-table">
+          <div className="module-table__scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>SKU</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((it) => (
+                  <tr key={it.id}>
+                    <td>{it.name}</td>
+                    <td>{it.sku}</td>
+                    <td>{it.category}</td>
+                    <td>{it.price}</td>
+                    <td>{it.stock}</td>
+                    <td>
+                      <div className="module-table__actions">
+                        <button className="btn btn-secondary" onClick={() => startEdit(it)} aria-label="Edit">
+                          <FaEdit />
+                        </button>
+                        <ConfirmButton
+                          className="btn btn-secondary"
+                          pendingClassName="btn btn-confirm-pending"
+                          onConfirm={() => remove(it.id)}
+                          title="Delete item"
+                        >
+                          <FaTrash />
+                        </ConfirmButton>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </ModuleShell>
   );
 }

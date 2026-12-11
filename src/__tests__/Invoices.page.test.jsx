@@ -10,7 +10,10 @@ vi.mock('../hooks/useModules', () => ({
 }));
 
 vi.mock('../services/requests/Invoices', () => ({
-  listInvoicesRequest: ({ setData }) => setData([]),
+  listInvoicesRequest: ({ setData }) => setData([
+    { id: 1, customerName: 'Acme', status: 'paid', issuedAt: Date.now() },
+    { id: 2, customerName: 'Beta', status: 'draft', issuedAt: Date.now() },
+  ]),
   createInvoiceRequest: vi.fn(),
   updateInvoiceRequest: vi.fn(),
   deleteInvoiceRequest: vi.fn(),
@@ -20,14 +23,22 @@ vi.mock('../services/requests/Invoices', () => ({
   deleteInvoiceItemRequest: vi.fn(),
 }));
 
-describe('Invoices ModulePage', () => {
-  it('renders the active store name in the title', () => {
+describe('Invoices ModulePage (post-rewrite)', () => {
+  it('renders the store name in the title', () => {
     render(<ModulePage />);
     expect(screen.getByText(/Invoices — Shop A/)).toBeInTheDocument();
   });
 
-  it('shows empty state when no invoices', () => {
-    render(<ModulePage />);
-    expect(screen.getByText(/No invoices yet/)).toBeInTheDocument();
+  it('renders status as a module badge, not raw text', () => {
+    const { container } = render(<ModulePage />);
+    const paidBadge = container.querySelector('.module-badge--paid');
+    const draftBadge = container.querySelector('.module-badge--draft');
+    expect(paidBadge).not.toBeNull();
+    expect(draftBadge).not.toBeNull();
+  });
+
+  it('wraps the table in a scroll container', () => {
+    const { container } = render(<ModulePage />);
+    expect(container.querySelector('.module-table__scroll')).not.toBeNull();
   });
 });

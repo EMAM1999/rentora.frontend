@@ -1,7 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FaPlus, FaTrash, FaEdit, FaFileInvoice, FaArrowLeft, FaSave } from 'react-icons/fa';
+import {
+  FaPlus, FaTrash, FaEdit, FaFileInvoice, FaArrowLeft, FaSave, FaTimes,
+} from 'react-icons/fa';
 import useModules from '../../hooks/useModules';
+import ModuleShell from '../../components/modules/ModuleShell';
+import ConfirmButton from '../../components/ui/ConfirmButton';
+import ContentSpinner from '../../components/ui/ContentSpinner';
 import {
   listInvoicesRequest,
   createInvoiceRequest,
@@ -25,7 +30,8 @@ export default function ModulePage() {
   const { activeStore, loading: modulesLoading } = useModules();
 
   const [invoices, setInvoices] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [savingInvoice, setSavingInvoice] = useState(false);
 
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyInvoice);
@@ -35,18 +41,20 @@ export default function ModulePage() {
   const [itemsLoading, setItemsLoading] = useState(false);
   const [itemForm, setItemForm] = useState(emptyItem);
   const [editingItemId, setEditingItemId] = useState(null);
+  const [savingItem, setSavingItem] = useState(false);
 
-  const loadInvoices = () => {
-    if (!activeStore?.id) return;
+  const loadInvoices = (showInitial = false) => {
+    if (!activeStore?.id) { setInitialLoading(false); return; }
+    if (showInitial) setInitialLoading(true);
     listInvoicesRequest({
       storeId: activeStore.id,
-      setIsLoading: setLoading,
       setData: setInvoices,
       onFailure: () => toast.error('Failed to load invoices'),
     });
+    if (showInitial) setInitialLoading(false);
   };
 
-  useEffect(loadInvoices, [activeStore?.id]);
+  useEffect(() => { loadInvoices(true); }, [activeStore?.id]);
 
   const loadItems = (invoiceId) => {
     listInvoiceItemsRequest({
@@ -65,18 +73,21 @@ export default function ModulePage() {
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
   const onItemChange = (e) => setItemForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
+  const cancelInvoiceEdit = () => { setEditingId(null); setForm(emptyInvoice); };
+  const cancelItemEdit = () => { setEditingItemId(null); setItemForm(emptyItem); };
+
   const submitInvoice = (e) => {
     e.preventDefault();
     if (!activeStore?.id) return toast.error('No active store');
     if (!form.customerName.trim()) return toast.error('Customer name is required');
 
-    const done = () => { setForm(emptyInvoice); setEditingId(null); loadInvoices(); };
+    const done = () => { cancelInvoiceEdit(); loadInvoices(); };
 
     if (editingId) {
       updateInvoiceRequest({
         id: editingId,
         body: form,
-        setIsLoading: setLoading,
+        setIsLoading: setSavingInvoice,
         onSuccess: () => { toast.success('Invoice updated'); done(); },
         onFailure: () => toast.error('Update failed'),
       });
@@ -84,7 +95,7 @@ export default function ModulePage() {
       createInvoiceRequest({
         storeId: activeStore.id,
         body: form,
-        setIsLoading: setLoading,
+        setIsLoading: setSavingInvoice,
         onSuccess: () => { toast.success('Invoice created'); done(); },
         onFailure: () => toast.error('Create failed'),
       });
@@ -102,7 +113,6 @@ export default function ModulePage() {
   };
 
   const removeInvoice = (id) => {
-    if (!window.confirm('Delete this invoice and all its items?')) return;
     deleteInvoiceRequest({
       id,
       onSuccess: () => {
@@ -120,17 +130,16 @@ export default function ModulePage() {
     if (!itemForm.description.trim()) return toast.error('Description is required');
 
     const done = () => {
-      setItemForm(emptyItem);
-      setEditingItemId(null);
+      cancelItemEdit();
       loadItems(openInvoiceId);
-      loadInvoices(); // total may change
+      loadInvoices();
     };
 
     if (editingItemId) {
       updateInvoiceItemRequest({
         id: editingItemId,
         body: itemForm,
-        setIsLoading: setItemsLoading,
+        setIsLoading: setSavingItem,
         onSuccess: done,
         onFailure: () => toast.error('Update failed'),
       });
@@ -139,7 +148,7 @@ export default function ModulePage() {
         invoiceId: openInvoiceId,
         storeId: activeStore.id,
         body: itemForm,
-        setIsLoading: setItemsLoading,
+        setIsLoading: setSavingItem,
         onSuccess: done,
         onFailure: () => toast.error('Create failed'),
       });
@@ -156,7 +165,6 @@ export default function ModulePage() {
   };
 
   const removeItem = (id) => {
-    if (!window.confirm('Delete this item?')) return;
     deleteInvoiceItemRequest({
       id,
       onSuccess: () => { loadItems(openInvoiceId); loadInvoices(); },
@@ -169,37 +177,36 @@ export default function ModulePage() {
     [invoices, openInvoiceId]
   );
 
-  if (modulesLoading) return <p>Loading module…</p>;
+  if (modulesLoading) return <ContentSpinner />;
 
   if (!activeStore) {
     return (
-      <div style={{ padding: 32, textAlign: 'center' }}>
-        <FaFileInvoice size={48} />
-        <h2>No store selected</h2>
-        <p>Select a store to manage its invoices.</p>
-      </div>
+      <ModuleShell title="Invoices">
+        <div className="module-empty">
+          <FaFileInvoice className="module-empty__icon" />
+          <h2 className="module-empty__title">No store selected</h2>
+          <p className="module-empty__text">Select a store from the top navigation to manage its invoices.</p>
+        </div>
+      </ModuleShell>
     );
   }
 
-  // ---- Detail view ----
+  // ---------- Detail view ----------
   if (openInvoice) {
     const total = invoiceTotal(items);
     return (
-      <div>
-        <button className="btn btn-secondary" onClick={() => setOpenInvoiceId(null)}>
-          <FaArrowLeft /> Back to invoices
-        </button>
+      <ModuleShell
+        title={`Invoice #${openInvoice.id} — ${openInvoice.customerName}`}
+        subtitle={`Status: ${openInvoice.status} · Issued ${new Date(openInvoice.issuedAt).toLocaleDateString()}`}
+        actions={
+          <button className="btn btn-secondary" onClick={() => setOpenInvoiceId(null)}>
+            <FaArrowLeft /> Back
+          </button>
+        }
+      >
+        {openInvoice.notes && <p className="text-muted">{openInvoice.notes}</p>}
 
-        <h1 style={{ marginTop: 12 }}>
-          Invoice #{openInvoice.id} — {openInvoice.customerName}
-        </h1>
-        <p>
-          Status: <strong>{openInvoice.status}</strong> · Issued:{' '}
-          {new Date(openInvoice.issuedAt).toLocaleDateString()}
-        </p>
-        {openInvoice.notes && <p><em>{openInvoice.notes}</em></p>}
-
-        <form onSubmit={submitItem} className="store-form" style={{ marginTop: 16 }}>
+        <form onSubmit={submitItem} className="store-form">
           <div className="form-row">
             <div className="form-group">
               <label>Description *</label>
@@ -214,58 +221,86 @@ export default function ModulePage() {
               <input name="price" type="number" min="0" step="0.01" value={itemForm.price} onChange={onItemChange} />
             </div>
           </div>
-          <div className="form-actions">
+          <div className="module-form-actions">
             {editingItemId && (
-              <button type="button" className="btn btn-secondary"
-                onClick={() => { setEditingItemId(null); setItemForm(emptyItem); }}>
-                Cancel
+              <button type="button" className="btn btn-secondary" onClick={cancelItemEdit}>
+                <FaTimes /> Cancel
               </button>
             )}
-            <button type="submit" className="btn btn-primary" disabled={itemsLoading}>
+            <button type="submit" className="btn btn-primary" disabled={savingItem}>
               <FaSave /> {editingItemId ? 'Update item' : 'Add item'}
             </button>
           </div>
         </form>
 
-        {itemsLoading && <p>Loading items…</p>}
-        {!itemsLoading && items.length === 0 && <p>No items yet.</p>}
+        {itemsLoading && <ContentSpinner label="Loading items…" />}
+
+        {!itemsLoading && items.length === 0 && (
+          <div className="module-empty">
+            <FaFileInvoice className="module-empty__icon" />
+            <h2 className="module-empty__title">No items yet</h2>
+            <p className="module-empty__text">Add line items using the form above.</p>
+          </div>
+        )}
 
         {!itemsLoading && items.length > 0 && (
-          <table className="table" style={{ width: '100%', marginTop: 12 }}>
-            <thead>
-              <tr><th>Description</th><th>Qty</th><th>Price</th><th>Line total</th><th></th></tr>
-            </thead>
-            <tbody>
-              {items.map((it) => (
-                <tr key={it.id}>
-                  <td>{it.description}</td>
-                  <td>{it.qty}</td>
-                  <td>{money(it.price)}</td>
-                  <td>{money((parseFloat(it.qty) || 0) * (parseFloat(it.price) || 0))}</td>
-                  <td>
-                    <button className="btn btn-secondary" onClick={() => startEditItem(it)} aria-label="Edit"><FaEdit /></button>
-                    <button className="btn btn-secondary" onClick={() => removeItem(it.id)} aria-label="Delete"><FaTrash /></button>
-                  </td>
-                </tr>
-              ))}
-              <tr>
-                <td colSpan={3} style={{ textAlign: 'right', fontWeight: 'bold' }}>Total</td>
-                <td style={{ fontWeight: 'bold' }}>{money(total)}</td>
-                <td></td>
-              </tr>
-            </tbody>
-          </table>
+          <div className="module-table">
+            <div className="module-table__scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Line total</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((it) => (
+                    <tr key={it.id}>
+                      <td>{it.description}</td>
+                      <td>{it.qty}</td>
+                      <td>{money(it.price)}</td>
+                      <td>{money((parseFloat(it.qty) || 0) * (parseFloat(it.price) || 0))}</td>
+                      <td>
+                        <div className="module-table__actions">
+                          <button className="btn btn-secondary" onClick={() => startEditItem(it)} aria-label="Edit">
+                            <FaEdit />
+                          </button>
+                          <ConfirmButton
+                            className="btn btn-secondary"
+                            pendingClassName="btn btn-confirm-pending"
+                            onConfirm={() => removeItem(it.id)}
+                            title="Delete line item"
+                          >
+                            <FaTrash />
+                          </ConfirmButton>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td colSpan={3} className="text-right font-bold">Total</td>
+                    <td className="font-bold">{money(total)}</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         )}
-      </div>
+      </ModuleShell>
     );
   }
 
-  // ---- List view ----
+  // ---------- List view ----------
   return (
-    <div>
-      <h1>Invoices — {activeStore.name}</h1>
-
-      <form onSubmit={submitInvoice} className="store-form" style={{ marginBottom: 24 }}>
+    <ModuleShell
+      title={`Invoices — ${activeStore.name}`}
+      subtitle="Invoices and line items are stored locally on this device."
+    >
+      <form onSubmit={submitInvoice} className="store-form">
         <div className="form-row">
           <div className="form-group">
             <label>Customer *</label>
@@ -289,44 +324,73 @@ export default function ModulePage() {
           <label>Notes</label>
           <textarea name="notes" rows={2} value={form.notes} onChange={onChange} />
         </div>
-        <div className="form-actions">
+        <div className="module-form-actions">
           {editingId && (
-            <button type="button" className="btn btn-secondary"
-              onClick={() => { setEditingId(null); setForm(emptyInvoice); }}>
-              Cancel
+            <button type="button" className="btn btn-secondary" onClick={cancelInvoiceEdit}>
+              <FaTimes /> Cancel
             </button>
           )}
-          <button type="submit" className="btn btn-primary" disabled={loading}>
+          <button type="submit" className="btn btn-primary" disabled={savingInvoice}>
             <FaPlus /> {editingId ? 'Update invoice' : 'New invoice'}
           </button>
         </div>
       </form>
 
-      {loading && <p>Loading…</p>}
-      {!loading && invoices.length === 0 && <p>No invoices yet.</p>}
+      {initialLoading && <ContentSpinner label="Loading invoices…" />}
 
-      {!loading && invoices.length > 0 && (
-        <table className="table" style={{ width: '100%' }}>
-          <thead>
-            <tr><th>#</th><th>Customer</th><th>Issued</th><th>Status</th><th></th></tr>
-          </thead>
-          <tbody>
-            {invoices.map((inv) => (
-              <tr key={inv.id}>
-                <td>{inv.id}</td>
-                <td>{inv.customerName}</td>
-                <td>{new Date(inv.issuedAt).toLocaleDateString()}</td>
-                <td>{inv.status}</td>
-                <td>
-                  <button className="btn btn-secondary" onClick={() => setOpenInvoiceId(inv.id)}>Open</button>
-                  <button className="btn btn-secondary" onClick={() => startEdit(inv)} aria-label="Edit"><FaEdit /></button>
-                  <button className="btn btn-secondary" onClick={() => removeInvoice(inv.id)} aria-label="Delete"><FaTrash /></button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {!initialLoading && invoices.length === 0 && (
+        <div className="module-empty">
+          <FaFileInvoice className="module-empty__icon" />
+          <h2 className="module-empty__title">No invoices yet</h2>
+          <p className="module-empty__text">Create your first invoice using the form above.</p>
+        </div>
       )}
-    </div>
+
+      {!initialLoading && invoices.length > 0 && (
+        <div className="module-table">
+          <div className="module-table__scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Customer</th>
+                  <th>Issued</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {invoices.map((inv) => (
+                  <tr key={inv.id}>
+                    <td>{inv.id}</td>
+                    <td>{inv.customerName}</td>
+                    <td>{new Date(inv.issuedAt).toLocaleDateString()}</td>
+                    <td>
+                      <span className={`module-badge module-badge--${inv.status}`}>{inv.status}</span>
+                    </td>
+                    <td>
+                      <div className="module-table__actions">
+                        <button className="btn btn-secondary" onClick={() => setOpenInvoiceId(inv.id)}>Open</button>
+                        <button className="btn btn-secondary" onClick={() => startEdit(inv)} aria-label="Edit">
+                          <FaEdit />
+                        </button>
+                        <ConfirmButton
+                          className="btn btn-secondary"
+                          pendingClassName="btn btn-confirm-pending"
+                          onConfirm={() => removeInvoice(inv.id)}
+                          title="Delete invoice and its items"
+                        >
+                          <FaTrash />
+                        </ConfirmButton>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </ModuleShell>
   );
 }

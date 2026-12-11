@@ -42,6 +42,7 @@ export default function ConfirmButton({
       onBlur={() => setPending(false)}
       disabled={disabled}
       title={title}
+      aria-label={title}
     >
       {pending ? <><FaCheck /> {confirmLabel}</> : children}
     </button>
